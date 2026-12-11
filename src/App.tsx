@@ -35,7 +35,7 @@ import { SitemapPage } from './components/pages/SitemapPage';
 import { ProductPage } from './components/pages/ProductPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 
-import { getPageFromLocation, setBrowserPage, PAGE_ROUTES } from './utils/navigation';
+import { getPageFromLocation, PAGE_ROUTES, navigateWithFullReload } from './utils/navigation';
 import { applySeoMetadata } from './utils/seo';
 import { 
   initGoogleAnalytics, 
@@ -173,54 +173,18 @@ export default function App() {
   };
 
   /**
-   * Smooth, instantaneous page navigation with immediate state & browser URL update
+   * Full website reload navigation whenever a page link or logo is clicked
    */
   const navigateTo = useCallback((page: PageView) => {
+    const route = PAGE_ROUTES[page] || PAGE_ROUTES.home;
     setTargetLoadingPage(page);
     setIsReloading(true);
-    setLoadingProgress(40);
-
-    // Immediately switch page and push URL
-    setCurrentPage(page);
-    setBrowserPage(page);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-
-    // Quick subtle top progress completion
-    setTimeout(() => {
-      setLoadingProgress(100);
-      setTimeout(() => {
-        setIsReloading(false);
-        setLoadingProgress(0);
-      }, 150);
-    }, 50);
+    setLoadingProgress(75);
+    navigateWithFullReload(route.path);
   }, []);
 
-  /**
-   * Manual Reload Trigger
-   */
-  const handleReload = () => {
-    setIsReloading(true);
-    setLoadingProgress(30);
-    setTimeout(() => setLoadingProgress(75), 150);
-    setTimeout(() => {
-      setLoadingProgress(100);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(() => {
-        setIsReloading(false);
-        setLoadingProgress(0);
-      }, 200);
-    }, 350);
-  };
-
   const scrollToAccounts = () => {
-    if (currentPage !== 'home') {
-      navigateTo('all-accounts');
-      return;
-    }
-    const el = document.getElementById('accounts');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigateTo('all-accounts');
   };
 
   const handleSelectBtc = () => {

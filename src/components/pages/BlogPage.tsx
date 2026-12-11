@@ -16,7 +16,7 @@ import {
   ExternalLink,
   ChevronRight
 } from 'lucide-react';
-import { SITE_ORIGIN, isModifiedClick, getBlogPostUrl, getFullBlogPostUrl } from '../../utils/navigation';
+import { SITE_ORIGIN, isModifiedClick, getBlogPostUrl, getFullBlogPostUrl, navigateWithFullReload } from '../../utils/navigation';
 import { applySeoMetadata } from '../../utils/seo';
 
 interface BlogPageProps {
@@ -83,26 +83,11 @@ export const BlogPage: React.FC<BlogPageProps> = ({
   }, []);
 
   const handleSelectPost = (post: BlogPost) => {
-    setSelectedPost(post);
-    if (typeof window !== 'undefined') {
-      window.history.pushState(null, '', `/blog/${post.slug}`);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    // Immediately update canonical tags, title, and Schema.org metadata
-    setTimeout(() => {
-      applySeoMetadata('blog');
-    }, 10);
+    navigateWithFullReload(`/blog/${post.slug}`);
   };
 
   const handleBackToList = () => {
-    setSelectedPost(null);
-    if (typeof window !== 'undefined') {
-      window.history.pushState(null, '', '/blog');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    setTimeout(() => {
-      applySeoMetadata('blog');
-    }, 10);
+    navigateWithFullReload('/blog');
   };
 
   const categories = ['All', 'Guides', 'Bitcoin', 'Limits', 'Security'];

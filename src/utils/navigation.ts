@@ -235,6 +235,21 @@ export function setBrowserPage(page: PageView) {
 }
 
 /**
+ * Performs a full browser document navigation/reload to the target path.
+ * If already on the exact same URL, forces a full page reload so the entire website reloads.
+ */
+export function navigateWithFullReload(targetPath: string): void {
+  if (typeof window === 'undefined') return;
+  const normalizedTarget = targetPath.startsWith('/') ? targetPath : `/${targetPath}`;
+  const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (currentFull === normalizedTarget) {
+    window.location.reload();
+  } else {
+    window.location.assign(normalizedTarget);
+  }
+}
+
+/**
  * Detects if a mouse click event has modifier keys held down (Ctrl, Cmd, Shift, Alt, or middle-click).
  * When true, the default browser action (such as opening in a new tab or window) should NOT be prevented.
  */

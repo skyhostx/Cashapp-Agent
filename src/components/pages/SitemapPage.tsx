@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { PageView, AccountProduct } from '../../types';
-import { PAGE_ROUTES, SITE_ORIGIN } from '../../utils/navigation';
+import { PAGE_ROUTES, SITE_ORIGIN, navigateWithFullReload } from '../../utils/navigation';
 import { ACCOUNT_PRODUCTS } from '../../data/products';
 import { BLOG_POSTS } from '../../data/blogPosts';
 import { RankMathInstantIndexConsole } from '../seo/RankMathInstantIndexConsole';
@@ -596,11 +596,7 @@ export const SitemapPage: React.FC<SitemapPageProps> = ({
       onSelectProduct(item.productObj);
     } else if (item.page === 'blog' && item.url.includes('/blog/')) {
       const cleanPath = item.url.replace(SITE_ORIGIN, '');
-      if (typeof window !== 'undefined') {
-        window.history.pushState(null, '', cleanPath);
-      }
-      onNavigate('blog');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      navigateWithFullReload(cleanPath);
     } else if (item.page) {
       onNavigate(item.page);
     }

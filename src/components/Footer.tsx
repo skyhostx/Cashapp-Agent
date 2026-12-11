@@ -4,7 +4,7 @@ import { CRYPTO_GATEWAYS } from '../data/cryptoGateways';
 import { ACCOUNT_PRODUCTS } from '../data/products';
 import { BLOG_POSTS } from '../data/blogPosts';
 import { AccountProduct, PageView } from '../types';
-import { PAGE_ROUTES, isModifiedClick, getProductUrl } from '../utils/navigation';
+import { PAGE_ROUTES, isModifiedClick, getProductUrl, navigateWithFullReload } from '../utils/navigation';
 import { 
   ShieldCheck, 
   Lock, 
@@ -30,10 +30,12 @@ export const Footer: React.FC<FooterProps> = ({ onSelectProduct, onOpenOrderLook
       // Allow browser to natively open the link in a new tab or window
       return;
     }
+    if (e) e.preventDefault();
     if (onNavigate) {
-      if (e) e.preventDefault();
       onNavigate(page);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      const route = PAGE_ROUTES[page] || PAGE_ROUTES.home;
+      navigateWithFullReload(route.path);
     }
   };
 
@@ -234,11 +236,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectProduct, onOpenOrderLook
                     onClick={(e) => {
                       if (isModifiedClick(e)) return;
                       e.preventDefault();
-                      if (typeof window !== 'undefined') {
-                        window.history.pushState(null, '', `/blog/${post.slug}`);
-                      }
-                      if (onNavigate) onNavigate('blog');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      navigateWithFullReload(`/blog/${post.slug}`);
                     }}
                     className="hover:text-[#00D632] transition-colors flex items-start gap-1.5 text-left w-full cursor-pointer group text-[11px] leading-tight py-0.5"
                     title={post.title}

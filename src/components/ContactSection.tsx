@@ -1,36 +1,55 @@
 import React, { useState } from 'react';
 import { CONTACT_INFO, getTelegramUrl, getWhatsappUrl } from '../data/cryptoGateways';
+import { sendFormSubmissionEmailNotification } from '../utils/emailNotification';
 import { 
   Send, 
   Phone, 
   Mail, 
   MessageSquare, 
   Clock, 
-  CheckCircle2, 
-  ExternalLink,
-  Sparkles
+  CheckCircle2,
+  Loader2
 } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
   const [name, setName] = useState('');
   const [contactHandle, setContactHandle] = useState('');
-  const [accountInterest, setAccountInterest] = useState('BTC Enable 10k Cash App Account ($349)');
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [quantity, setQuantity] = useState('1');
+  const [accountInterest, setAccountInterest] = useState('BTC Enable 10k Cash App Account Only $349');
   const [message, setMessage] = useState('');
-  const [submittedChannel, setSubmittedChannel] = useState<'telegram' | 'whatsapp' | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedChannel, setSubmittedChannel] = useState<'email' | 'telegram' | 'whatsapp' | null>(null);
 
   const getFormattedMessage = () => {
     const details = [
       name ? `Name: ${name}` : null,
       contactHandle ? `Contact: ${contactHandle}` : null,
+      customerEmail ? `Email: ${customerEmail}` : null,
       accountInterest ? `Interested in: ${accountInterest}` : null,
+      quantity ? `Quantity: ${quantity}` : null,
       message ? `Details: ${message}` : 'I would like to inquire about purchasing a verified Cash App account.'
     ].filter(Boolean).join('\n');
 
     return details;
   };
 
+  const notifyAdminEmail = (channel: 'Email Form' | 'Telegram' | 'WhatsApp') => {
+    return sendFormSubmissionEmailNotification({
+      formName: 'Contact & Quick Inquiry Form',
+      customerName: name.trim() || 'Website Visitor',
+      contactHandle: contactHandle.trim() || 'Not provided',
+      customerEmail: customerEmail.trim() || undefined,
+      accountInterest,
+      quantity: quantity || '1',
+      message: message.trim() || 'I would like to inquire about purchasing a verified Cash App account.',
+      selectedChannel: channel,
+    });
+  };
+
   const handleSendTelegram = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    void notifyAdminEmail('Telegram');
     const url = getTelegramUrl(getFormattedMessage());
     window.open(url, '_blank');
     setSubmittedChannel('telegram');
@@ -38,14 +57,19 @@ export const ContactSection: React.FC = () => {
 
   const handleSendWhatsapp = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    void notifyAdminEmail('WhatsApp');
     const url = getWhatsappUrl(getFormattedMessage());
     window.open(url, '_blank');
     setSubmittedChannel('whatsapp');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    handleSendTelegram();
+    setIsSubmitting(true);
+    await notifyAdminEmail('Email Form');
+    setIsSubmitting(false);
+    setSubmittedChannel('email');
+    setMessage('');
   };
 
   return (
@@ -147,10 +171,10 @@ export const ContactSection: React.FC = () => {
           <div className="lg:col-span-7 bg-[#0d141b] border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
             <div className="space-y-1">
               <h3 className="text-xl font-black text-white font-['Outfit',sans-serif]">
-                Send Quick Inquiry to Telegram Desk
+                Send Quick Inquiry to Our VIP Desk
               </h3>
               <p className="text-xs text-slate-400">
-                Fill this form to open a direct pre-configured inquiry message with our VIP concierge team.
+                Submit your inquiry directly via email or open an instant chat on Telegram or WhatsApp with your details pre-filled.
               </p>
             </div>
 
@@ -158,7 +182,7 @@ export const ContactSection: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                    Your Name / Nickname
+                    Your Name / Nickname <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -172,7 +196,7 @@ export const ContactSection: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                    Your Telegram / WhatsApp
+                    Your Telegram / WhatsApp <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -181,6 +205,35 @@ export const ContactSection: React.FC = () => {
                     value={contactHandle}
                     onChange={(e) => setContactHandle(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-[#00D632] placeholder:text-slate-600"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Your Email Address (Optional)
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="e.g. you@gmail.com"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-[#00D632] placeholder:text-slate-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Quantity
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-[#00D632]"
                   />
                 </div>
               </div>
@@ -217,15 +270,35 @@ export const ContactSection: React.FC = () => {
                 />
               </div>
 
-              {/* Action Buttons for Telegram & WhatsApp */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {/* Primary Direct Form Submit Button */}
+              <button
+                type="submit"
+                id="contact-form-submit-email-btn"
+                disabled={isSubmitting}
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] disabled:opacity-60 text-black font-black text-xs sm:text-sm shadow-xl shadow-[#00D632]/25 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-black" />
+                    <span>Submitting Inquiry...</span>
+                  </>
+                ) : (
+                  <>
+                    <Mail className="w-4 h-4 text-black" />
+                    <span>Submit Inquiry Form</span>
+                  </>
+                )}
+              </button>
+
+              {/* Quick Action Buttons for Telegram & WhatsApp */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
                 <button
                   type="button"
                   id="contact-form-send-telegram-btn"
                   onClick={handleSendTelegram}
-                  className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 via-sky-500 to-sky-400 hover:from-sky-500 hover:to-sky-400 text-white font-extrabold text-xs shadow-xl shadow-sky-500/25 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 px-4 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-500/50 text-sky-200 font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Send className="w-4 h-4 text-white" />
+                  <Send className="w-4 h-4 text-sky-400" />
                   <span>Send via Telegram</span>
                 </button>
 
@@ -233,16 +306,21 @@ export const ContactSection: React.FC = () => {
                   type="button"
                   id="contact-form-send-whatsapp-btn"
                   onClick={handleSendWhatsapp}
-                  className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] text-black font-extrabold text-xs shadow-xl shadow-[#00D632]/25 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-200 font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Phone className="w-4 h-4 fill-black text-black" />
+                  <Phone className="w-4 h-4 fill-emerald-400 text-emerald-400" />
                   <span>Send via WhatsApp</span>
                 </button>
               </div>
 
               {submittedChannel && (
-                <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 text-xs font-bold text-center animate-in fade-in">
-                  Chat opened on {submittedChannel === 'whatsapp' ? 'WhatsApp' : 'Telegram'} with inquiry text included! Our support team will reply immediately.
+                <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 text-xs font-bold text-center flex items-center justify-center gap-2 animate-in fade-in">
+                  <CheckCircle2 className="w-4 h-4 text-[#00D632] shrink-0" />
+                  <span>
+                    {submittedChannel === 'email'
+                      ? 'Your inquiry has been submitted! Our 24/7 support desk has received your full details.'
+                      : `Your inquiry was submitted and chat opened on ${submittedChannel === 'whatsapp' ? 'WhatsApp' : 'Telegram'}!`}
+                  </span>
                 </div>
               )}
             </form>
@@ -252,3 +330,4 @@ export const ContactSection: React.FC = () => {
     </section>
   );
 };
+

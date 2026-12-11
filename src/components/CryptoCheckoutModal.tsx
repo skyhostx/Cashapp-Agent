@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CartItem, CryptoCurrency, OrderDetails } from '../types';
 import { CRYPTO_GATEWAYS, CONTACT_INFO, getTelegramUrl, getWhatsappUrl, formatOrderDetailsMessage } from '../data/cryptoGateways';
 import { generateCryptoQrSvg } from '../utils/qrHelper';
+import { sendOrderEmailNotification } from '../utils/emailNotification';
 import confetti from 'canvas-confetti';
 import { 
   X, 
@@ -199,6 +200,10 @@ ${b.accountNumber ? `Account Number: ${b.accountNumber}\n` : ''}${b.iban ? `IBAN
     setConfirmedOrder(newOrder);
     onOrderCreated(newOrder);
     setStep(4);
+
+    // Send full order summary email to admin (onlinespay247@gmail.com)
+    const formattedPayment = calculatePaymentAmount(selectedCrypto, totalUsd);
+    void sendOrderEmailNotification(newOrder, formattedPayment);
 
     try {
       confetti({
