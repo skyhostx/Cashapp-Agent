@@ -30,11 +30,20 @@ export const Footer: React.FC<FooterProps> = ({ onSelectProduct, onOpenOrderLook
       // Allow browser to natively open the link in a new tab or window
       return;
     }
-    if (e) e.preventDefault();
+    const route = PAGE_ROUTES[page] || PAGE_ROUTES.home;
+    if (e && typeof window !== 'undefined') {
+      const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentFull !== route.path) {
+        // Let native <a href> navigate directly so Speculation Rules prerender opens in ~0ms
+        return;
+      }
+      e.preventDefault();
+      window.location.reload();
+      return;
+    }
     if (onNavigate) {
       onNavigate(page);
     } else {
-      const route = PAGE_ROUTES[page] || PAGE_ROUTES.home;
       navigateWithFullReload(route.path);
     }
   };
@@ -235,8 +244,18 @@ export const Footer: React.FC<FooterProps> = ({ onSelectProduct, onOpenOrderLook
                     data-full-url={`https://cashappagent.com/blog/${post.slug}`}
                     onClick={(e) => {
                       if (isModifiedClick(e)) return;
+                      const targetPath = `/blog/${post.slug}`;
+                      if (typeof window !== 'undefined') {
+                        const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                        if (currentFull !== targetPath) {
+                          return;
+                        }
+                        e.preventDefault();
+                        window.location.reload();
+                        return;
+                      }
                       e.preventDefault();
-                      navigateWithFullReload(`/blog/${post.slug}`);
+                      navigateWithFullReload(targetPath);
                     }}
                     className="hover:text-[#00D632] transition-colors flex items-start gap-1.5 text-left w-full cursor-pointer group text-[11px] leading-tight py-0.5"
                     title={post.title}

@@ -166,7 +166,7 @@ ${b.accountNumber ? `Account Number: ${b.accountNumber}\n` : ''}${b.iban ? `IBAN
     setIsVerifying(true);
     setVerifyProgress(10);
 
-    // Verification progress simulation
+    // Fast verification progress feedback
     const interval = setInterval(() => {
       setVerifyProgress((prev) => {
         if (prev >= 100) {
@@ -174,9 +174,9 @@ ${b.accountNumber ? `Account Number: ${b.accountNumber}\n` : ''}${b.iban ? `IBAN
           completeOrder();
           return 100;
         }
-        return prev + 15;
+        return prev + 25;
       });
-    }, 400);
+    }, 100);
   };
 
   const completeOrder = () => {

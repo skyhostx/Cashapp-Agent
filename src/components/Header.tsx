@@ -77,9 +77,19 @@ export const Header: React.FC<HeaderProps> = ({
       // Allow browser to natively open the page in a new tab or window
       return;
     }
-    if (e) e.preventDefault();
-    onNavigate(page);
     setMobileMenuOpen(false);
+    const route = PAGE_ROUTES[page] || PAGE_ROUTES.home;
+    if (e && typeof window !== 'undefined') {
+      const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentFull !== route.path) {
+        // Let native <a href> navigate directly so Speculation Rules prerender opens in ~0ms
+        return;
+      }
+      e.preventDefault();
+      window.location.reload();
+      return;
+    }
+    onNavigate(page);
   };
 
   return (

@@ -1,42 +1,51 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { AccountCategory, AccountProduct, CartItem, OrderDetails, PageView } from './types';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProductGrid } from './components/ProductGrid';
-import { AccountCalculator } from './components/AccountCalculator';
-import { VirtualAccountPreview } from './components/VirtualAccountPreview';
-import { ComparisonTable } from './components/ComparisonTable';
-import { CryptoRateCalculator } from './components/CryptoRateCalculator';
-import { SafeLoginGuide } from './components/SafeLoginGuide';
-import { BulkOrderConfigurator } from './components/BulkOrderConfigurator';
-import { AccountFeatures } from './components/AccountFeatures';
-import { SeoContentArticle } from './components/SeoContentArticle';
-import { Testimonials } from './components/Testimonials';
-import { FaqSection } from './components/FaqSection';
-import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { CryptoCheckoutModal } from './components/CryptoCheckoutModal';
-import { CartDrawer } from './components/CartDrawer';
-import { OrderLookupModal } from './components/OrderLookupModal';
 import { FloatingContactBar } from './components/FloatingContactBar';
 import { LiveOrderNotification } from './components/LiveOrderNotification';
-import { PageTransitionLoader } from './components/PageTransitionLoader';
+import { CustomCursor } from './components/CustomCursor';
 
-// Dedicated Page View Components
-import { AllAccountsPage } from './components/pages/AllAccountsPage';
-import { BtcAccountsPage } from './components/pages/BtcAccountsPage';
-import { NonBtcAccountsPage } from './components/pages/NonBtcAccountsPage';
-import { BlogPage } from './components/pages/BlogPage';
-import { FaqPage } from './components/pages/FaqPage';
-import { SafetyGuidePage } from './components/pages/SafetyGuidePage';
-import { BulkOrdersPage } from './components/pages/BulkOrdersPage';
-import { ContactPage } from './components/pages/ContactPage';
-import { SitemapPage } from './components/pages/SitemapPage';
-import { ProductPage } from './components/pages/ProductPage';
-import { NotFoundPage } from './components/pages/NotFoundPage';
+// Lazy-loaded below-the-fold Home sections for ultra-fast first paint
+const AccountCalculator = lazy(() => import('./components/AccountCalculator').then((m) => ({ default: m.AccountCalculator })));
+const VirtualAccountPreview = lazy(() => import('./components/VirtualAccountPreview').then((m) => ({ default: m.VirtualAccountPreview })));
+const ComparisonTable = lazy(() => import('./components/ComparisonTable').then((m) => ({ default: m.ComparisonTable })));
+const CryptoRateCalculator = lazy(() => import('./components/CryptoRateCalculator').then((m) => ({ default: m.CryptoRateCalculator })));
+const SafeLoginGuide = lazy(() => import('./components/SafeLoginGuide').then((m) => ({ default: m.SafeLoginGuide })));
+const BulkOrderConfigurator = lazy(() => import('./components/BulkOrderConfigurator').then((m) => ({ default: m.BulkOrderConfigurator })));
+const AccountFeatures = lazy(() => import('./components/AccountFeatures').then((m) => ({ default: m.AccountFeatures })));
+const SeoContentArticle = lazy(() => import('./components/SeoContentArticle').then((m) => ({ default: m.SeoContentArticle })));
+const Testimonials = lazy(() => import('./components/Testimonials').then((m) => ({ default: m.Testimonials })));
+const FaqSection = lazy(() => import('./components/FaqSection').then((m) => ({ default: m.FaqSection })));
+const ContactSection = lazy(() => import('./components/ContactSection').then((m) => ({ default: m.ContactSection })));
+
+// Lazy-loaded Interactive Modals (pre-warmed on idle for 0ms open)
+const loadCryptoCheckoutModal = () => import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal }));
+const loadCartDrawer = () => import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }));
+const loadOrderLookupModal = () => import('./components/OrderLookupModal').then((m) => ({ default: m.OrderLookupModal }));
+
+const CryptoCheckoutModal = lazy(loadCryptoCheckoutModal);
+const CartDrawer = lazy(loadCartDrawer);
+const OrderLookupModal = lazy(loadOrderLookupModal);
+
+// Lazy-loaded Dedicated Page View Components (split per route for instant page load)
+const AllAccountsPage = lazy(() => import('./components/pages/AllAccountsPage').then((m) => ({ default: m.AllAccountsPage })));
+const BtcAccountsPage = lazy(() => import('./components/pages/BtcAccountsPage').then((m) => ({ default: m.BtcAccountsPage })));
+const NonBtcAccountsPage = lazy(() => import('./components/pages/NonBtcAccountsPage').then((m) => ({ default: m.NonBtcAccountsPage })));
+const BlogPage = lazy(() => import('./components/pages/BlogPage').then((m) => ({ default: m.BlogPage })));
+const FaqPage = lazy(() => import('./components/pages/FaqPage').then((m) => ({ default: m.FaqPage })));
+const SafetyGuidePage = lazy(() => import('./components/pages/SafetyGuidePage').then((m) => ({ default: m.SafetyGuidePage })));
+const BulkOrdersPage = lazy(() => import('./components/pages/BulkOrdersPage').then((m) => ({ default: m.BulkOrdersPage })));
+const ContactPage = lazy(() => import('./components/pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const SitemapPage = lazy(() => import('./components/pages/SitemapPage').then((m) => ({ default: m.SitemapPage })));
+const ProductPage = lazy(() => import('./components/pages/ProductPage').then((m) => ({ default: m.ProductPage })));
+const NotFoundPage = lazy(() => import('./components/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
 import { getPageFromLocation, PAGE_ROUTES, navigateWithFullReload } from './utils/navigation';
 import { applySeoMetadata } from './utils/seo';
+import { initInstantPrefetch } from './utils/prefetch';
 import { 
   initGoogleAnalytics, 
   trackPageView, 
@@ -47,13 +56,15 @@ import {
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageView>(() => getPageFromLocation());
-  const [isReloading, setIsReloading] = useState(false);
-  const [targetLoadingPage, setTargetLoadingPage] = useState<PageView>(currentPage);
-  const [loadingProgress, setLoadingProgress] = useState(0);
 
-  // Initialize Google Analytics on mount
+  // Initialize Google Analytics & instant hover/idle prefetching on mount
   useEffect(() => {
     initGoogleAnalytics();
+    return initInstantPrefetch(() => {
+      void loadCryptoCheckoutModal();
+      void loadCartDrawer();
+      void loadOrderLookupModal();
+    });
   }, []);
 
   // Dynamically update Rank Math SEO metadata, titles, canonicals, OpenGraph & JSON-LD + Google Analytics Page Views
@@ -173,13 +184,10 @@ export default function App() {
   };
 
   /**
-   * Full website reload navigation whenever a page link or logo is clicked
+   * Instant full-page navigation whenever a page link or logo is clicked
    */
   const navigateTo = useCallback((page: PageView) => {
     const route = PAGE_ROUTES[page] || PAGE_ROUTES.home;
-    setTargetLoadingPage(page);
-    setIsReloading(true);
-    setLoadingProgress(75);
     navigateWithFullReload(route.path);
   }, []);
 
@@ -193,12 +201,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0b0f12] text-slate-100 selection:bg-[#00D632] selection:text-black flex flex-col font-['Plus_Jakarta_Sans',sans-serif] relative">
-      {/* Top Reload / Route Progress Bar & Indicator */}
-      <PageTransitionLoader
-        isLoading={isReloading}
-        targetPage={targetLoadingPage}
-        progress={loadingProgress}
-      />
+      {/* Sleek Neon-Emerald Custom Cursor */}
+      <CustomCursor />
 
       {/* Header with Navigation & Announcement bar */}
       <Header
@@ -211,6 +215,7 @@ export default function App() {
       />
 
       <main className="flex-grow">
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
         {/* VIEW 1: Dedicated All Accounts Page (/Buy-Verified-CashApp-Accounts) */}
         {currentPage === 'all-accounts' && (
           <AllAccountsPage
@@ -365,6 +370,7 @@ export default function App() {
             <ContactSection />
           </>
         )}
+        </Suspense>
       </main>
 
       {/* Styled Cash App Footer */}
@@ -376,30 +382,36 @@ export default function App() {
         onNavigate={navigateTo}
       />
 
-      {/* Crypto Checkout Modal */}
-      <CryptoCheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
-        items={checkoutItems}
-        onOrderCreated={handleOrderCreated}
-      />
+      {/* Lazy-Loaded Interactive Modals (pre-warmed on idle for instant 0ms opening) */}
+      <Suspense fallback={null}>
+        {isCheckoutOpen && (
+          <CryptoCheckoutModal
+            isOpen={isCheckoutOpen}
+            onClose={() => setIsCheckoutOpen(false)}
+            items={checkoutItems}
+            onOrderCreated={handleOrderCreated}
+          />
+        )}
 
-      {/* Slide-over Cart Drawer */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        items={cart}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveFromCart}
-        onProceedToCheckout={handleProceedCartToCheckout}
-      />
+        {isCartOpen && (
+          <CartDrawer
+            isOpen={isCartOpen}
+            onClose={() => setIsCartOpen(false)}
+            items={cart}
+            onUpdateQuantity={handleUpdateQuantity}
+            onRemoveItem={handleRemoveFromCart}
+            onProceedToCheckout={handleProceedCartToCheckout}
+          />
+        )}
 
-      {/* Real-time Order Tracking Modal */}
-      <OrderLookupModal
-        isOpen={isOrderLookupOpen}
-        onClose={() => setIsOrderLookupOpen(false)}
-        savedOrders={savedOrders}
-      />
+        {isOrderLookupOpen && (
+          <OrderLookupModal
+            isOpen={isOrderLookupOpen}
+            onClose={() => setIsOrderLookupOpen(false)}
+            savedOrders={savedOrders}
+          />
+        )}
+      </Suspense>
 
       {/* Floating Telegram & WhatsApp Bar (Bottom Right) */}
       <FloatingContactBar

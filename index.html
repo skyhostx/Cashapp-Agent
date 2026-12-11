@@ -72,11 +72,46 @@
     <meta name="google-site-verification" content="GSC-cashappagent-verified-indexnow" />
     <meta name="msvalidate.01" content="BING-cashappagent-indexnow-valid" />
 
-    <!-- Performance Optimizations & Font Loading -->
+    <!-- Performance Optimizations & Non-Blocking Font Loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="https://t.me" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="dns-prefetch" href="https://wa.me" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
+
+    <!-- Instant Full-Page Prerender & Prefetch (Speculation Rules API) -->
+    <script type="speculationrules">
+    {
+      "prerender": [
+        {
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "href_matches": "/robots.txt" } },
+              { "not": { "href_matches": "/sitemap.xml" } },
+              { "not": { "href_matches": "/sitemap_index.xml" } }
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ],
+      "prefetch": [
+        {
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "href_matches": "/robots.txt" } },
+              { "not": { "href_matches": "/sitemap.xml" } },
+              { "not": { "href_matches": "/sitemap_index.xml" } }
+            ]
+          },
+          "eagerness": "eager"
+        }
+      ]
+    }
+    </script>
 
     <!-- Schema.org JSON-LD Structured Data Graph (Organization, WebSite, Breadcrumbs, Product, FAQ) -->
     <script id="rankmath-jsonld-schema" type="application/ld+json">
