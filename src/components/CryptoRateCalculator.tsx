@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CRYPTO_GATEWAYS, CONTACT_INFO } from '../data/cryptoGateways';
 import { CryptoCurrency } from '../types';
+import { generateCryptoQrSvg } from '../utils/qrHelper';
 import { 
   Coins, 
   Copy, 
@@ -297,13 +298,12 @@ export const CryptoRateCalculator: React.FC = () => {
               )}
 
               {showQr && gateway.type !== 'bank-transfer' && (
-                <div className="p-4 bg-white rounded-2xl w-40 h-40 mx-auto flex items-center justify-center animate-in zoom-in-95 shadow-2xl">
-                  <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${gateway.address}`}
-                    alt={`Cryptocurrency deposit QR code for ${gateway.name} on ${gateway.network} network`}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
+                <div
+                  role="img"
+                  aria-label={`Cryptocurrency deposit QR code for ${gateway.name} on ${gateway.network} network`}
+                  className="p-2 bg-white rounded-2xl w-40 h-40 mx-auto flex items-center justify-center shadow-2xl overflow-hidden"
+                  dangerouslySetInnerHTML={{ __html: generateCryptoQrSvg(gateway.address, 144) }}
+                />
               )}
 
               <p className="text-[11px] text-slate-400 leading-relaxed text-center sm:text-left">

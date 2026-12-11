@@ -48,9 +48,10 @@ export const Testimonials: React.FC = () => {
                     alt={`Verified customer ${t.name} from ${t.location}`}
                     width={40}
                     height={40}
-                    loading="lazy"
-                    className="w-10 h-10 rounded-full object-cover border border-emerald-500/40"
-                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="w-10 h-10 rounded-full object-cover border border-emerald-500/40 bg-slate-800 shrink-0"
                   />
                   <div>
                     <div className="text-xs font-black text-white flex items-center gap-1">

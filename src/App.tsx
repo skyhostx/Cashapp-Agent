@@ -215,7 +215,8 @@ export default function App() {
       />
 
       <main className="flex-grow">
-        <Suspense fallback={<div className="min-h-[60vh]" />}>
+        {currentPage !== 'home' && (
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
         {/* VIEW 1: Dedicated All Accounts Page (/Buy-Verified-CashApp-Accounts) */}
         {currentPage === 'all-accounts' && (
           <AllAccountsPage
@@ -313,17 +314,19 @@ export default function App() {
             onOpenOrderLookup={() => setIsOrderLookupOpen(true)}
           />
         )}
+          </Suspense>
+        )}
 
         {/* VIEW 11: Primary Home Overview (/) */}
         {currentPage === 'home' && (
           <>
-            {/* Hero Section */}
+            {/* Hero Section — Immediate 0ms Paint */}
             <Hero
               onExploreClick={scrollToAccounts}
               onSelectBtc={handleSelectBtc}
             />
 
-            {/* Product Cards Grid with Filters */}
+            {/* Product Cards Grid with Filters — Immediate 0ms Paint */}
             <ProductGrid
               selectedCategory={selectedCategory}
               onCategoryChange={setSelectedCategory}
@@ -331,46 +334,48 @@ export default function App() {
               onAddToCart={handleAddToCart}
             />
 
-            {/* Smart Limit Calculator & Account Tier Recommender */}
-            <AccountCalculator onSelectProduct={handleBuyNow} />
+            {/* Below-the-fold Sections in Isolated Suspense */}
+            <Suspense fallback={null}>
+              {/* Smart Limit Calculator & Account Tier Recommender */}
+              <AccountCalculator onSelectProduct={handleBuyNow} />
 
-            {/* Interactive Virtual Account Inspector & Mockup */}
-            <VirtualAccountPreview />
+              {/* Interactive Virtual Account Inspector & Mockup */}
+              <VirtualAccountPreview />
 
-            {/* Comparison Matrix */}
-            <ComparisonTable onBuyNow={handleBuyNow} />
+              {/* Comparison Matrix */}
+              <ComparisonTable onBuyNow={handleBuyNow} />
 
-            {/* Live Crypto Price & Network Fee Estimator */}
-            <CryptoRateCalculator />
+              {/* Live Crypto Price & Network Fee Estimator */}
+              <CryptoRateCalculator />
 
-            {/* Anti-Ban 7-Day Warm-up Blueprint & Checklist */}
-            <SafeLoginGuide />
+              {/* Anti-Ban 7-Day Warm-up Blueprint & Checklist */}
+              <SafeLoginGuide />
 
-            {/* Wholesale & Custom Agency Bundle Builder */}
-            <BulkOrderConfigurator
-              onBulkCheckout={(items) => {
-                setCheckoutItems(items);
-                setIsCheckoutOpen(true);
-              }}
-            />
+              {/* Wholesale & Custom Agency Bundle Builder */}
+              <BulkOrderConfigurator
+                onBulkCheckout={(items) => {
+                  setCheckoutItems(items);
+                  setIsCheckoutOpen(true);
+                }}
+              />
 
-            {/* Features & 4-Step Delivery Process */}
-            <AccountFeatures />
+              {/* Features & 4-Step Delivery Process */}
+              <AccountFeatures />
 
-            {/* In-depth 1200-1500 word SEO Content Article */}
-            <SeoContentArticle />
+              {/* In-depth 1200-1500 word SEO Content Article */}
+              <SeoContentArticle />
 
-            {/* Verified Customer Reviews */}
-            <Testimonials />
+              {/* Verified Customer Reviews */}
+              <Testimonials />
 
-            {/* Frequently Asked Questions */}
-            <FaqSection />
+              {/* Frequently Asked Questions */}
+              <FaqSection />
 
-            {/* Contact Us Channels */}
-            <ContactSection />
+              {/* Contact Us Channels */}
+              <ContactSection />
+            </Suspense>
           </>
         )}
-        </Suspense>
       </main>
 
       {/* Styled Cash App Footer */}
