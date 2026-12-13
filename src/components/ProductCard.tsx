@@ -41,9 +41,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div
         id={product.id}
         data-card-id={`product-card-${product.id}`}
-        className={`relative rounded-3xl transition-all duration-300 flex flex-col justify-between overflow-hidden group scroll-mt-28 ${
+        className={`relative h-full rounded-3xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden group scroll-mt-28 ${
           product.isPopular
-            ? 'bg-gradient-to-b from-[#14231b] via-[#0e161c] to-[#0a0f13] border-2 border-[#00D632] shadow-2xl shadow-[#00D632]/20 ring-1 ring-[#00D632]/40'
+            ? 'bg-gradient-to-b from-[#14231b] via-[#0e161c] to-[#0a0f13] border-2 border-[#00D632] shadow-2xl shadow-[#00D632]/20 ring-1 ring-[#00D632]/40 animate-emerald-glow'
             : 'bg-[#0d141b] border border-slate-800 hover:border-emerald-700/60 shadow-xl hover:shadow-2xl'
         }`}
       >
@@ -260,7 +260,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.preventDefault();
               onBuyNow(product);
             }}
-            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-sm rounded-xl shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-sm shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <Zap className="w-4 h-4 fill-black" />
             <span>Buy Now &bull; ${product.price} (Crypto)</span>

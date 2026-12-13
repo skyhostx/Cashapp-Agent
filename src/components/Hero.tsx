@@ -32,39 +32,39 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onSelectBtc }) => {
           {/* Left Column: Core Value Proposition & Primary Keyword */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             {/* Trust Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-600/40 text-emerald-300 text-xs sm:text-sm font-bold shadow-inner">
+            <div className="animate-hero-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-600/40 text-emerald-300 text-xs sm:text-sm font-bold shadow-inner">
               <span className="flex h-2 w-2 rounded-full bg-[#00D632] animate-ping" />
               <span>Official Trusted Provider &bull; cashappagent.com</span>
             </div>
 
             {/* Main Keyword H1 Title */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12] font-['Outfit',sans-serif]">
-              Buy Verified <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00D632] via-[#00FF55] to-emerald-400">Cash App Accounts</span>
+            <h1 className="animate-hero-2 text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12] font-['Outfit',sans-serif]">
+              Buy Verified <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00D632] via-[#7CFF9B] to-[#00D632] animate-gradient-flow">Cash App Accounts</span>
             </h1>
 
             {/* Optimized Subheading */}
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 font-medium leading-relaxed">
+            <p className="animate-hero-3 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 font-medium leading-relaxed">
               Get fully aged, 100% identity-verified <strong className="text-white">BTC Enabled &amp; Non-BTC Cash App Accounts</strong> with limits up to <span className="text-[#00D632] font-bold">$25,000/week</span>. Comes complete with primary email login, SSN/ID document scans, linked routing details, and guaranteed 5-minute crypto delivery.
             </p>
 
             {/* Key Value Feature Pills */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-semibold text-slate-200">
+            <div className="animate-hero-3 grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 hover:-translate-y-0.5 transition-all text-xs font-semibold text-slate-200">
                 <ShieldCheck className="w-4 h-4 text-[#00D632] shrink-0" />
                 <span>100% SSN &amp; ID Verified</span>
               </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-semibold text-slate-200">
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 hover:-translate-y-0.5 transition-all text-xs font-semibold text-slate-200">
                 <Bitcoin className="w-4 h-4 text-[#F7931A] shrink-0" />
                 <span>BTC On-Chain Active</span>
               </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-semibold text-slate-200 col-span-2 sm:col-span-1">
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-400/40 hover:-translate-y-0.5 transition-all text-xs font-semibold text-slate-200 col-span-2 sm:col-span-1">
                 <Zap className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>5-15 Min Auto-Delivery</span>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+            <div className="animate-hero-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
               <a
                 id="hero-explore-accounts-btn"
                 href="/buy-verified-cashapp-accounts"
@@ -73,7 +73,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onSelectBtc }) => {
                   e.preventDefault();
                   onExploreClick();
                 }}
-                className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-base rounded-2xl shadow-xl shadow-[#00D632]/25 hover:shadow-[#00D632]/40 active:scale-95 transition-all flex items-center justify-center gap-3 cursor-pointer"
+                className="btn-shimmer w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-base rounded-2xl shadow-xl shadow-[#00D632]/25 hover:shadow-[#00D632]/45 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-3 cursor-pointer"
               >
                 <span>Buy Verified Accounts</span>
                 <ArrowRight className="w-5 h-5 stroke-[2.5]" />
@@ -109,22 +109,22 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onSelectBtc }) => {
           </div>
 
           {/* Right Column: Visual Cash App Account Interactive Card Mockup */}
-          <div className="lg:col-span-5 relative">
+          <div className="lg:col-span-5 relative animate-hero-3">
             {/* Floating Live Sale Notification Badge */}
-            <div className="absolute -top-4 -left-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 bg-[#0e1720] border border-emerald-500/40 rounded-2xl shadow-xl animate-bounce">
-              <span className="flex h-2 w-2 rounded-full bg-[#00D632]" />
+            <div className="animate-float-badge absolute -top-4 -left-4 z-20 hidden sm:flex items-center gap-2 px-3 py-2 bg-[#0e1720]/95 backdrop-blur-md border border-emerald-500/45 rounded-2xl shadow-xl">
+              <span className="flex h-2 w-2 rounded-full bg-[#00D632] animate-ping" />
               <div className="text-[11px] font-bold text-slate-200">
                 Just sold: <span className="text-[#00D632]">BTC Enable 25k ($499)</span>
               </div>
             </div>
 
-            {/* Main Interactive Card Container */}
-            <div className="relative rounded-3xl p-1 bg-gradient-to-b from-emerald-500/40 via-emerald-800/20 to-slate-900 border border-emerald-500/30 shadow-2xl shadow-emerald-950/50">
+            {/* Main Interactive Card Container with Continuous Gentle Levitation */}
+            <div className="animate-float-slow animate-emerald-glow relative rounded-3xl p-1 bg-gradient-to-b from-emerald-400/50 via-emerald-800/25 to-slate-900 border border-emerald-500/35">
               <div className="rounded-[22px] bg-[#0d141b] p-6 sm:p-7 space-y-6">
                 {/* Header in Mockup */}
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#00A827] to-[#00D632] flex items-center justify-center font-black text-black text-xl">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#00A827] to-[#00D632] flex items-center justify-center font-black text-black text-xl shadow-lg shadow-[#00D632]/30">
                       $
                     </div>
                     <div>

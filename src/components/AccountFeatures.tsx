@@ -14,6 +14,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { CONTACT_INFO } from '../data/cryptoGateways';
+import { ScrollReveal } from './ScrollReveal';
 
 export const AccountFeatures: React.FC = () => {
   const packageItems = [
@@ -76,7 +77,7 @@ export const AccountFeatures: React.FC = () => {
     <div className="space-y-20 py-16 sm:py-20">
       {/* Package Contents Section */}
       <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
+        <ScrollReveal variant="blur-up" className="text-center max-w-3xl mx-auto space-y-4 mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-600/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-[#00D632]" />
             What Is Included in Every Package
@@ -87,26 +88,30 @@ export const AccountFeatures: React.FC = () => {
           <p className="text-sm sm:text-base text-slate-300">
             Every Cash App account from CashappAgent is delivered with 100% full ownership credentials and identity proof archives.
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {packageItems.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
+              <ScrollReveal
                 key={idx}
-                className="p-6 sm:p-7 rounded-3xl bg-[#0d141b] border border-slate-800 hover:border-emerald-700/50 transition-all duration-300 space-y-3 group shadow-lg hover:shadow-xl"
+                variant="fade-up"
+                delay={(idx % 3) * 80}
+                className="h-full"
               >
-                <div className="w-12 h-12 rounded-2xl bg-emerald-950/80 border border-emerald-700/40 text-[#00D632] flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Icon className="w-6 h-6" />
+                <div className="h-full p-6 sm:p-7 rounded-3xl bg-[#0d141b] border border-slate-800 hover:border-emerald-700/50 hover:-translate-y-1 transition-all duration-300 space-y-3 group shadow-lg hover:shadow-xl">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-950/80 border border-emerald-700/40 text-[#00D632] flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-black text-white font-['Outfit',sans-serif] group-hover:text-[#00D632] transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
-                <h3 className="text-lg font-black text-white font-['Outfit',sans-serif] group-hover:text-[#00D632] transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
+              </ScrollReveal>
             );
           })}
         </div>
@@ -115,7 +120,7 @@ export const AccountFeatures: React.FC = () => {
       {/* 4-Step Delivery Process Section */}
       <section id="process" className="bg-[#090d10] py-16 sm:py-20 border-y border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-14">
+          <ScrollReveal variant="blur-up" className="text-center max-w-3xl mx-auto space-y-4 mb-14">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-600/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
               Fast &amp; Automated Pipeline
@@ -126,47 +131,53 @@ export const AccountFeatures: React.FC = () => {
             <p className="text-sm sm:text-base text-slate-300">
               Get up and running in 4 easy steps with zero paperwork or delays.
             </p>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {steps.map((stepItem, idx) => (
-              <div
+              <ScrollReveal
                 key={idx}
-                className="relative p-6 rounded-3xl bg-[#0e161f] border border-slate-800 space-y-3"
+                variant="zoom-in"
+                delay={idx * 90}
+                className="h-full"
               >
-                <div className="text-3xl sm:text-4xl font-black text-emerald-500/30 font-['Outfit',sans-serif]">
-                  {stepItem.step}
+                <div className="h-full relative p-6 rounded-3xl bg-[#0e161f] border border-slate-800 hover:border-emerald-700/50 hover:-translate-y-1 transition-all duration-300 space-y-3">
+                  <div className="text-3xl sm:text-4xl font-black text-emerald-500/30 font-['Outfit',sans-serif]">
+                    {stepItem.step}
+                  </div>
+                  <h3 className="text-base font-black text-white">
+                    {stepItem.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    {stepItem.desc}
+                  </p>
                 </div>
-                <h3 className="text-base font-black text-white">
-                  {stepItem.title}
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  {stepItem.desc}
-                </p>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
 
           {/* Direct Support Callout */}
-          <div className="mt-12 p-6 rounded-3xl bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border border-emerald-700/40 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="text-sm font-black text-white flex items-center justify-center sm:justify-start gap-2">
-                <span>Need custom bulk accounts or custom limit requests?</span>
+          <ScrollReveal variant="fade-up" delay={120}>
+            <div className="mt-12 p-6 rounded-3xl bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border border-emerald-700/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="space-y-1 text-center sm:text-left">
+                <div className="text-sm font-black text-white flex items-center justify-center sm:justify-start gap-2">
+                  <span>Need custom bulk accounts or custom limit requests?</span>
+                </div>
+                <p className="text-xs text-slate-300">
+                  Contact our VIP desk directly on Telegram ({CONTACT_INFO.telegram}) or WhatsApp ({CONTACT_INFO.whatsapp}).
+                </p>
               </div>
-              <p className="text-xs text-slate-300">
-                Contact our VIP desk directly on Telegram ({CONTACT_INFO.telegram}) or WhatsApp ({CONTACT_INFO.whatsapp}).
-              </p>
+              <a
+                href={CONTACT_INFO.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-shimmer px-6 py-3 rounded-xl bg-[#00D632] hover:bg-[#00FF3D] text-black font-black text-xs sm:text-sm shrink-0 flex items-center gap-2 cursor-pointer shadow-lg shadow-[#00D632]/25"
+              >
+                <Send className="w-4 h-4" />
+                <span>Message {CONTACT_INFO.telegram}</span>
+              </a>
             </div>
-            <a
-              href={CONTACT_INFO.telegramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-6 py-3 rounded-xl bg-[#00D632] hover:bg-[#00FF3D] text-black font-black text-xs sm:text-sm shrink-0 flex items-center gap-2 cursor-pointer shadow-lg shadow-[#00D632]/25"
-            >
-              <Send className="w-4 h-4" />
-              <span>Message {CONTACT_INFO.telegram}</span>
-            </a>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
     </div>

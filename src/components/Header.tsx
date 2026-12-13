@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
         : 'backdrop-blur-xl bg-[#0b0f14]/90 border-b border-emerald-950/60'
     }`}>
       {/* Top Ambient Green Aura Line */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#00D632] to-transparent opacity-80" />
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#00D632] via-[#7CFF9B] to-transparent opacity-90 animate-aura-flow" />
 
       {/* Top Announcement Bar */}
       <div className="bg-gradient-to-r from-[#05130a] via-[#082011] to-[#05130a] text-xs py-1.5 px-3 sm:px-6 border-b border-emerald-900/30">
@@ -212,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenCart}
             aria-label="View Shopping Cart"
             title="View Shopping Cart"
-            className="relative flex items-center justify-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF3D] hover:from-[#00B92B] hover:to-[#00FF50] text-black font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/45 active:scale-95 transition-all cursor-pointer ring-1 ring-white/30"
+            className="btn-shimmer relative flex items-center justify-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF3D] hover:from-[#00B92B] hover:to-[#00FF50] text-black font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/45 hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer ring-1 ring-white/30"
           >
             <ShoppingBag className="w-4 h-4 text-black stroke-[2.5]" />
             {cartCount > 0 && (

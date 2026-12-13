@@ -235,3 +235,291 @@ label {
     display: none !important;
   }
 }
+
+/* =========================================================
+   Scroll-Triggered Reveal Animations (GPU Accelerated)
+   ========================================================= */
+.scroll-reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition-property: transform, opacity, filter;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal[data-reveal="fade-up"] {
+  transform: translate3d(0, 34px, 0);
+}
+
+.scroll-reveal[data-reveal="fade-left"] {
+  transform: translate3d(-34px, 0, 0);
+}
+
+.scroll-reveal[data-reveal="fade-right"] {
+  transform: translate3d(34px, 0, 0);
+}
+
+.scroll-reveal[data-reveal="zoom-in"] {
+  transform: scale(0.93) translate3d(0, 18px, 0);
+}
+
+.scroll-reveal[data-reveal="blur-up"] {
+  transform: translate3d(0, 28px, 0);
+  filter: blur(5px);
+}
+
+.scroll-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+/* =========================================================
+   Continuous Living & Idle Animations (Active Without Scroll)
+   ========================================================= */
+@keyframes heroEnterUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-1 {
+  animation: heroEnterUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-hero-2 {
+  animation: heroEnterUp 580ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+.animate-hero-3 {
+  animation: heroEnterUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+.animate-hero-4 {
+  animation: heroEnterUp 660ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(0.45deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes floatBadge {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.animate-float-badge {
+  animation: floatBadge 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-flow {
+  background-size: 220% 220%;
+  animation: gradientFlow 4.5s ease-in-out infinite;
+}
+
+@keyframes auraLineFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.animate-aura-flow {
+  background-size: 200% 100%;
+  animation: auraLineFlow 4s linear infinite;
+}
+
+@keyframes emeraldGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 22px rgba(0, 214, 50, 0.18), 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 36px rgba(0, 255, 85, 0.34), 0 22px 46px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.animate-emerald-glow {
+  animation: emeraldGlowPulse 3.8s ease-in-out infinite;
+}
+
+@keyframes pillPulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(0, 214, 50, 0.42), 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(0, 214, 50, 0), 0 12px 28px rgba(0, 214, 50, 0.25);
+  }
+}
+
+.animate-pill-pulse {
+  animation: pillPulseRing 2.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Shimmer sweep across primary CTA buttons */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+}
+
+@keyframes shimmerSweep {
+  0%, 55% {
+    left: -130%;
+  }
+  100% {
+    left: 165%;
+  }
+}
+
+/* Ambient drifting orbs & rising emerald particles */
+.ambient-cyber-grid {
+  background-image:
+    linear-gradient(rgba(0, 214, 50, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 214, 50, 0.09) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 50% 25%, black 15%, transparent 78%);
+}
+
+@keyframes driftOrbA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(70px, 45px, 0) scale(1.12);
+  }
+}
+
+@keyframes driftOrbB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-65px, -50px, 0) scale(1.1);
+  }
+}
+
+@keyframes driftOrbC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-40px, 35px, 0) scale(1.15);
+  }
+}
+
+.animate-drift-orb-a {
+  animation: driftOrbA 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-drift-orb-b {
+  animation: driftOrbB 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-drift-orb-c {
+  animation: driftOrbC 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes floatParticle {
+  0% {
+    transform: translate3d(0, 105vh, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(24px, -10vh, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.ambient-particle {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #00ff66 0%, #00d632 60%, transparent 100%);
+  box-shadow: 0 0 12px rgba(0, 255, 85, 0.75);
+  animation: floatParticle 18s linear infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-reveal[data-visible="true"] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .animate-hero-1,
+  .animate-hero-2,
+  .animate-hero-3,
+  .animate-hero-4,
+  .animate-float-slow,
+  .animate-float-badge,
+  .animate-gradient-flow,
+  .animate-aura-flow,
+  .animate-emerald-glow,
+  .animate-pill-pulse,
+  .animate-drift-orb-a,
+  .animate-drift-orb-b,
+  .animate-drift-orb-c,
+  .ambient-particle,
+  .btn-shimmer::after {
+    animation: none !important;
+  }
+}

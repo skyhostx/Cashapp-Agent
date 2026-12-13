@@ -28,7 +28,7 @@ export const FloatingContactBar: React.FC<FloatingContactBarProps> = () => {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="pointer-events-auto p-3 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white shadow-xl backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+          className="pointer-events-auto p-3 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 hover:text-white shadow-xl backdrop-blur-md transition-all hover:-translate-y-1 active:scale-95 cursor-pointer animate-hero-1"
           title="Back to Top"
         >
           <ArrowUp className="w-4 h-4" />
@@ -43,7 +43,7 @@ export const FloatingContactBar: React.FC<FloatingContactBarProps> = () => {
           href={CONTACT_INFO.telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#229ED9] hover:bg-[#1E88E5] text-white font-extrabold text-xs shadow-xl shadow-sky-500/25 hover:shadow-sky-500/40 hover:scale-105 active:scale-95 transition-all"
+          className="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#229ED9] hover:bg-[#1E88E5] text-white font-extrabold text-xs shadow-xl shadow-sky-500/30 hover:shadow-sky-500/50 hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all"
           title={`Chat on Telegram ${CONTACT_INFO.telegram}`}
         >
           <Send className="w-4 h-4" />
@@ -56,7 +56,7 @@ export const FloatingContactBar: React.FC<FloatingContactBarProps> = () => {
           href={CONTACT_INFO.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20BA5A] text-black font-extrabold text-xs shadow-xl shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:scale-105 active:scale-95 transition-all"
+          className="animate-pill-pulse flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20BA5A] text-black font-extrabold text-xs hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all"
           title="Chat on WhatsApp +1 (253) 408-0049"
         >
           <Phone className="w-4 h-4 fill-black" />

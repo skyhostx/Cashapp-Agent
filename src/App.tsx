@@ -7,6 +7,9 @@ import { Footer } from './components/Footer';
 import { FloatingContactBar } from './components/FloatingContactBar';
 import { LiveOrderNotification } from './components/LiveOrderNotification';
 import { CustomCursor } from './components/CustomCursor';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { AmbientMotionBackground } from './components/AmbientMotionBackground';
+import { ScrollReveal } from './components/ScrollReveal';
 
 // Lazy-loaded below-the-fold Home sections for ultra-fast first paint
 const AccountCalculator = lazy(() => import('./components/AccountCalculator').then((m) => ({ default: m.AccountCalculator })));
@@ -204,6 +207,12 @@ export default function App() {
       {/* Sleek Neon-Emerald Custom Cursor */}
       <CustomCursor />
 
+      {/* Top Scroll Progress Beam */}
+      <ScrollProgressBar />
+
+      {/* Continuous Living Ambient Background Orbs & Particles */}
+      <AmbientMotionBackground />
+
       {/* Header with Navigation & Announcement bar */}
       <Header
         cartCount={totalCartCount}
@@ -214,7 +223,7 @@ export default function App() {
         onOpenOrderLookup={() => setIsOrderLookupOpen(true)}
       />
 
-      <main className="flex-grow">
+      <main className="flex-grow relative z-10">
         {currentPage !== 'home' && (
           <Suspense fallback={<div className="min-h-[60vh]" />}>
         {/* VIEW 1: Dedicated All Accounts Page (/Buy-Verified-CashApp-Accounts) */}
@@ -337,55 +346,77 @@ export default function App() {
             {/* Below-the-fold Sections in Isolated Suspense */}
             <Suspense fallback={null}>
               {/* Smart Limit Calculator & Account Tier Recommender */}
-              <AccountCalculator onSelectProduct={handleBuyNow} />
+              <ScrollReveal variant="fade-up">
+                <AccountCalculator onSelectProduct={handleBuyNow} />
+              </ScrollReveal>
 
               {/* Interactive Virtual Account Inspector & Mockup */}
-              <VirtualAccountPreview />
+              <ScrollReveal variant="blur-up">
+                <VirtualAccountPreview />
+              </ScrollReveal>
 
               {/* Comparison Matrix */}
-              <ComparisonTable onBuyNow={handleBuyNow} />
+              <ScrollReveal variant="fade-up">
+                <ComparisonTable onBuyNow={handleBuyNow} />
+              </ScrollReveal>
 
               {/* Live Crypto Price & Network Fee Estimator */}
-              <CryptoRateCalculator />
+              <ScrollReveal variant="zoom-in">
+                <CryptoRateCalculator />
+              </ScrollReveal>
 
               {/* Anti-Ban 7-Day Warm-up Blueprint & Checklist */}
-              <SafeLoginGuide />
+              <ScrollReveal variant="fade-up">
+                <SafeLoginGuide />
+              </ScrollReveal>
 
               {/* Wholesale & Custom Agency Bundle Builder */}
-              <BulkOrderConfigurator
-                onBulkCheckout={(items) => {
-                  setCheckoutItems(items);
-                  setIsCheckoutOpen(true);
-                }}
-              />
+              <ScrollReveal variant="blur-up">
+                <BulkOrderConfigurator
+                  onBulkCheckout={(items) => {
+                    setCheckoutItems(items);
+                    setIsCheckoutOpen(true);
+                  }}
+                />
+              </ScrollReveal>
 
-              {/* Features & 4-Step Delivery Process */}
+              {/* Features & 4-Step Delivery Process (internally staggered) */}
               <AccountFeatures />
 
               {/* In-depth 1200-1500 word SEO Content Article */}
-              <SeoContentArticle />
+              <ScrollReveal variant="fade-up">
+                <SeoContentArticle />
+              </ScrollReveal>
 
-              {/* Verified Customer Reviews */}
+              {/* Verified Customer Reviews (internally staggered) */}
               <Testimonials />
 
               {/* Frequently Asked Questions */}
-              <FaqSection />
+              <ScrollReveal variant="fade-up">
+                <FaqSection />
+              </ScrollReveal>
 
               {/* Contact Us Channels */}
-              <ContactSection />
+              <ScrollReveal variant="zoom-in">
+                <ContactSection />
+              </ScrollReveal>
             </Suspense>
           </>
         )}
       </main>
 
       {/* Styled Cash App Footer */}
-      <Footer
-        onSelectProduct={(p) => {
-          handleBuyNow(p);
-        }}
-        onOpenOrderLookup={() => setIsOrderLookupOpen(true)}
-        onNavigate={navigateTo}
-      />
+      <div className="relative z-10">
+        <ScrollReveal variant="fade-up" duration={650}>
+          <Footer
+            onSelectProduct={(p) => {
+              handleBuyNow(p);
+            }}
+            onOpenOrderLookup={() => setIsOrderLookupOpen(true)}
+            onNavigate={navigateTo}
+          />
+        </ScrollReveal>
+      </div>
 
       {/* Lazy-Loaded Interactive Modals (pre-warmed on idle for instant 0ms opening) */}
       <Suspense fallback={null}>

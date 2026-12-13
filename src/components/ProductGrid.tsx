@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ACCOUNT_PRODUCTS } from '../data/products';
 import { AccountCategory, AccountProduct } from '../types';
 import { ProductCard } from './ProductCard';
+import { ScrollReveal } from './ScrollReveal';
 import { Bitcoin, ShieldCheck, Layers, Sparkles, CheckCircle2 } from 'lucide-react';
 import { isModifiedClick } from '../utils/navigation';
 
@@ -40,7 +41,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     <section id="accounts" className="py-16 sm:py-20 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
+        <ScrollReveal variant="blur-up" className="text-center max-w-3xl mx-auto space-y-4 mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-600/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-[#00D632]" />
             Official Pricing &amp; Available Tiers
@@ -51,7 +52,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
             Choose your required tier below. All accounts are aged, 100% ID &amp; SSN verified, linked with virtual card details, clean webmail login, and backed by a 30-day replacement warranty.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Category Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
@@ -115,35 +116,43 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
         {/* Product Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredProducts.map((product) => (
-            <ProductCard
+          {filteredProducts.map((product, idx) => (
+            <ScrollReveal
               key={product.id}
-              product={product}
-              onBuyNow={onBuyNow}
-              onAddToCart={onAddToCart}
-            />
+              variant="fade-up"
+              delay={(idx % 3) * 85}
+              className="h-full"
+            >
+              <ProductCard
+                product={product}
+                onBuyNow={onBuyNow}
+                onAddToCart={onAddToCart}
+              />
+            </ScrollReveal>
           ))}
         </div>
 
         {/* Bottom Trust Guarantee Strip */}
-        <div className="mt-12 p-6 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-emerald-950/40 border border-emerald-700/30 flex flex-wrap items-center justify-around gap-4 text-xs font-semibold text-slate-300">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
-            <span>Automated Instant 5-15 Min Crypto Delivery</span>
+        <ScrollReveal variant="zoom-in" delay={100}>
+          <div className="mt-12 p-6 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-emerald-950/40 border border-emerald-700/30 flex flex-wrap items-center justify-around gap-4 text-xs font-semibold text-slate-300">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
+              <span>Automated Instant 5-15 Min Crypto Delivery</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
+              <span>30-Day Full Replacement Guarantee</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
+              <span>Primary Clean Webmail Included</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
+              <span>24/7 Priority Support via Telegram</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
-            <span>30-Day Full Replacement Guarantee</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
-            <span>Primary Clean Webmail Included</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#00D632]" />
-            <span>24/7 Priority Support via Telegram</span>
-          </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );
