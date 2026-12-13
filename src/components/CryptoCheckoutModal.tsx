@@ -3,6 +3,15 @@ import { CartItem, CryptoCurrency, OrderDetails } from '../types';
 import { CRYPTO_GATEWAYS, CONTACT_INFO, getTelegramUrl, getWhatsappUrl, formatOrderDetailsMessage } from '../data/cryptoGateways';
 import { generateCryptoQrSvg } from '../utils/qrHelper';
 import { sendOrderEmailNotification } from '../utils/emailNotification';
+import {
+  calculateOrderPricing,
+  formatUsd,
+  getCartItemUnitPrice,
+  NO_DISCOUNT_MAX_USD,
+  OFFICIAL_PROMO_CODE,
+  PROMO_DISCOUNT_PERCENT,
+  PROMO_MIN_ORDER_USD,
+} from '../utils/pricing';
 import confetti from 'canvas-confetti';
 import { 
   X, 
@@ -23,13 +32,17 @@ import {
   Coins,
   Wallet,
   Building,
-  Info
+  Info,
+  Tag,
+  Sparkles,
+  Layers
 } from 'lucide-react';
 
 interface CryptoCheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
+  initialPromoCode?: string;
   onOrderCreated: (order: OrderDetails) => void;
 }
 
@@ -37,6 +50,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
   isOpen,
   onClose,
   items,
+  initialPromoCode = '',
   onOrderCreated
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -45,6 +59,8 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
   const [customerEmail, setCustomerEmail] = useState('');
   const [telegramOrWhatsapp, setTelegramOrWhatsapp] = useState('');
   const [txHash, setTxHash] = useState('');
+  const [promoInput, setPromoInput] = useState(initialPromoCode);
+  const [appliedPromoCode, setAppliedPromoCode] = useState(initialPromoCode);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifyProgress, setVerifyProgress] = useState(0);
@@ -67,16 +83,23 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
     onClose();
   };
 
-  // Whenever modal opens afresh, reset if it was left on completed step
+  // Whenever modal opens afresh, reset if it was left on completed step & sync promo code
   useEffect(() => {
     if (isOpen) {
+      setPromoInput(initialPromoCode || '');
+      setAppliedPromoCode(initialPromoCode || '');
       if (step === 4 || confirmedOrder) {
         resetModalState();
       }
     }
-  }, [isOpen]);
+  }, [isOpen, initialPromoCode]);
 
-  const totalUsd = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const subtotalUsd = items.reduce(
+    (acc, item) => acc + getCartItemUnitPrice(item) * item.quantity,
+    0
+  );
+  const pricing = calculateOrderPricing(subtotalUsd, appliedPromoCode);
+  const totalUsd = pricing.finalTotalUsd;
   const gateway = CRYPTO_GATEWAYS[selectedCrypto];
 
   // Auto-switch category when selectedCrypto changes
@@ -186,6 +209,11 @@ ${b.accountNumber ? `Account Number: ${b.accountNumber}\n` : ''}${b.iban ? `IBAN
       orderId,
       createdAt: new Date().toISOString(),
       items,
+      subtotalUsd: pricing.subtotalUsd,
+      discountPercent: pricing.discountPercent,
+      discountAmountUsd: pricing.discountAmountUsd,
+      discountLabel: pricing.discountLabel,
+      promoCode: pricing.promoApplied && pricing.promoCode ? pricing.promoCode : undefined,
       totalAmountUsd: totalUsd,
       cryptoCurrency: selectedCrypto,
       cryptoAmount: totalUsd,
@@ -255,11 +283,11 @@ ITEMS PURCHASED:
 ${confirmedOrder.items
   .map(
     (it, idx) =>
-      `${idx + 1}. ${it.product.name} (Qty: ${it.quantity}) - $${it.product.price * it.quantity} USD`
+      `${idx + 1}. ${it.product.name} [${it.variantLabel || 'Standard Verified'}] (Qty: ${it.quantity}) - $${formatUsd(getCartItemUnitPrice(it) * it.quantity)} USD`
   )
   .join('\n')}
 -----------------------------------------------------
-TOTAL AMOUNT: $${confirmedOrder.totalAmountUsd} USD
+${confirmedOrder.subtotalUsd ? `SUBTOTAL: $${formatUsd(confirmedOrder.subtotalUsd)} USD\n` : ''}${confirmedOrder.discountAmountUsd && confirmedOrder.discountAmountUsd > 0 ? `DISCOUNT (${confirmedOrder.discountLabel || `${confirmedOrder.discountPercent}% OFF`}): -$${formatUsd(confirmedOrder.discountAmountUsd)} USD\n` : ''}TOTAL AMOUNT PAID: $${formatUsd(confirmedOrder.totalAmountUsd)} USD
 ${paymentMethodDetails}
 STATUS: Payment Submitted & Queued for Instant Dispatch
 DELIVERY ETA: 5 - 15 Minutes
@@ -315,7 +343,14 @@ Need urgent dispatch? Message us on Telegram: ${CONTACT_INFO.telegram}
                   Instant Dispatch
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400">Total Due: <strong className="text-white font-bold">${totalUsd} USD</strong></div>
+              <div className="text-[11px] text-slate-400">
+                Total Due: <strong className="text-white font-bold">${formatUsd(totalUsd)} USD</strong>
+                {pricing.discountAmountUsd > 0 && (
+                  <span className="ml-1.5 text-[#00D632] font-bold">
+                    ({pricing.discountPercent}% OFF saved ${formatUsd(pricing.discountAmountUsd)})
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -358,14 +393,132 @@ Need urgent dispatch? Message us on Telegram: ${CONTACT_INFO.telegram}
           {/* STEP 1: CONTACT DETAILS */}
           {step === 1 && (
             <form onSubmit={handleProceedToPayment} className="space-y-5">
-              <div className="p-4 rounded-2xl bg-black/40 border border-slate-800 space-y-2">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Order Summary ({items.length} item{items.length > 1 ? 's' : ''})</div>
-                {items.map((it) => (
-                  <div key={it.product.id} className="flex items-center justify-between text-xs text-slate-200">
-                    <span className="font-semibold">{it.product.name} &times; {it.quantity}</span>
-                    <span className="text-[#00D632] font-black">${it.product.price * it.quantity} USD</span>
+              <div className="p-4 rounded-2xl bg-black/40 border border-slate-800 space-y-2.5">
+                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                  Order Summary ({items.length} {items.length === 1 ? 'item' : 'items'})
+                </div>
+                <div className="space-y-2">
+                  {items.map((it) => {
+                    const unitPrice = getCartItemUnitPrice(it);
+                    return (
+                      <div key={it.cartKey} className="flex items-start justify-between gap-3 text-xs text-slate-200">
+                        <div className="space-y-0.5">
+                          <div className="font-semibold">
+                            {it.product.name} &times; {it.quantity}
+                          </div>
+                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/40 text-[10px] font-bold text-emerald-300">
+                            <Layers className="w-2.5 h-2.5 text-[#00D632]" />
+                            <span>{it.variantLabel}</span>
+                          </div>
+                        </div>
+                        <span className="text-[#00D632] font-black shrink-0">
+                          ${formatUsd(unitPrice * it.quantity)} USD
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Promo Code & Discount Engine */}
+                <div className="pt-3 mt-2 border-t border-slate-800 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
+                    <span className="flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-[#00D632]" />
+                      <span>Promo Code (Orders above ${PROMO_MIN_ORDER_USD} only)</span>
+                    </span>
+                    <span className="text-[#00D632] font-mono">{PROMO_DISCOUNT_PERCENT}% OFF</span>
                   </div>
-                ))}
+
+                  <div className="flex gap-2">
+                    <input
+                      id="checkout-promo-input"
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      placeholder={`Enter ${OFFICIAL_PROMO_CODE} (for >$${PROMO_MIN_ORDER_USD} orders)`}
+                      className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono uppercase text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D632]"
+                    />
+                    {appliedPromoCode ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPromoInput('');
+                          setAppliedPromoCode('');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        id="checkout-apply-promo-btn"
+                        onClick={() => setAppliedPromoCode(promoInput.trim().toUpperCase())}
+                        className="px-4 py-2 rounded-xl bg-[#00D632] hover:bg-[#00FF3D] text-black text-xs font-black cursor-pointer transition-colors"
+                      >
+                        Apply
+                      </button>
+                    )}
+                  </div>
+
+                  {pricing.promoApplied && pricing.promoCode && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#00D632] font-bold">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Promo {pricing.promoCode} applied — {PROMO_DISCOUNT_PERCENT}% OFF (-${formatUsd(pricing.discountAmountUsd)} USD)!
+                      </span>
+                    </div>
+                  )}
+
+                  {pricing.promoError && (
+                    <div className="flex items-start gap-1.5 text-[11px] text-amber-300 font-semibold">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+                      <span>{pricing.promoError}</span>
+                    </div>
+                  )}
+
+                  {!pricing.promoApplied && !pricing.promoError && (
+                    pricing.promoEligible ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPromoInput(OFFICIAL_PROMO_CODE);
+                          setAppliedPromoCode(OFFICIAL_PROMO_CODE);
+                        }}
+                        className="w-full py-1.5 px-3 rounded-lg bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-600/40 text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <Sparkles className="w-3 h-3 text-[#00D632]" />
+                        <span>Eligible! Apply {OFFICIAL_PROMO_CODE} for 10% OFF (-${formatUsd(pricing.subtotalUsd * 0.1)})</span>
+                      </button>
+                    ) : subtotalUsd <= NO_DISCOUNT_MAX_USD ? (
+                      <div className="text-[11px] text-slate-400">
+                        Orders up to ${NO_DISCOUNT_MAX_USD} have no discount. Orders above ${NO_DISCOUNT_MAX_USD} get up to 3% automatic discount.
+                      </div>
+                    ) : (
+                      <div className="text-[11px] text-slate-400">
+                        Automatic <strong className="text-emerald-300">{pricing.autoDiscountPercent}% discount</strong> applied (capped at 3% up to ${PROMO_MIN_ORDER_USD}). Add <strong className="text-white">${formatUsd(pricing.amountNeededForPromo)}</strong> more for 10% promo code <strong className="text-[#00D632]">{OFFICIAL_PROMO_CODE}</strong>.
+                      </div>
+                    )
+                  )}
+                </div>
+
+                {/* Subtotal / Discount / Final Total */}
+                <div className="pt-3 border-t border-slate-800 space-y-1 text-xs">
+                  <div className="flex items-center justify-between text-slate-400">
+                    <span>Subtotal:</span>
+                    <span className="font-bold text-slate-200">${formatUsd(pricing.subtotalUsd)} USD</span>
+                  </div>
+                  {pricing.discountAmountUsd > 0 && (
+                    <div className="flex items-center justify-between text-[#00D632] font-bold">
+                      <span>{pricing.discountLabel}:</span>
+                      <span>-${formatUsd(pricing.discountAmountUsd)} USD</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between text-sm font-black text-white pt-1">
+                    <span>Final Total Due:</span>
+                    <span className="text-[#00D632] font-mono text-base">${formatUsd(totalUsd)} USD</span>
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-4">
@@ -411,7 +564,7 @@ Need urgent dispatch? Message us on Telegram: ${CONTACT_INFO.telegram}
                 id="checkout-continue-to-payment-btn"
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] text-black font-black text-sm shadow-xl shadow-[#00D632]/25 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Select Payment Method &amp; Pay ${totalUsd}</span>
+                <span>Select Payment Method &amp; Pay ${formatUsd(totalUsd)}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
             </form>
@@ -764,7 +917,7 @@ Need urgent dispatch? Message us on Telegram: ${CONTACT_INFO.telegram}
                         {gateway.badge}
                       </div>
                       <div className="text-xs text-slate-300">
-                        Amount to Send: <strong className="text-white font-black text-sm">${totalUsd} USD</strong>
+                        Amount to Send: <strong className="text-white font-black text-sm">${formatUsd(totalUsd)} USD</strong>
                       </div>
                       <div className="text-[11px] font-mono font-bold text-pink-300">
                         {calculatePaymentAmount(selectedCrypto, totalUsd)}
@@ -826,7 +979,7 @@ Need urgent dispatch? Message us on Telegram: ${CONTACT_INFO.telegram}
                         {gateway.badge}
                       </div>
                       <div className="text-xs text-slate-300">
-                        Amount to Send: <strong className="text-white font-black text-sm">${totalUsd} USD</strong>
+                        Amount to Send: <strong className="text-white font-black text-sm">${formatUsd(totalUsd)} USD</strong>
                       </div>
                       <div className="text-[11px] font-mono font-bold text-emerald-400">
                         {calculatePaymentAmount(selectedCrypto, totalUsd)}
@@ -937,10 +1090,10 @@ Need urgent dispatch? Message us on Telegram: ${CONTACT_INFO.telegram}
                 </h3>
                 <p className="text-xs text-slate-400 max-w-md mx-auto">
                   {isBankTransfer
-                    ? `Verifying bank wire/ACH payment reference for beneficiary Md Sayrul Islam against order total of $${totalUsd} USD.`
+                    ? `Verifying bank wire/ACH payment reference for beneficiary Md Sayrul Islam against order total of $${formatUsd(totalUsd)} USD.`
                     : selectedCrypto === 'SKRILL'
-                    ? `Verifying Skrill transaction reference for recipient onlinespay247@gmail.com and matching against order total of $${totalUsd} USD.`
-                    : `Connecting to node network. Verifying transaction hash and matching against order total of $${totalUsd} USD.`}
+                    ? `Verifying Skrill transaction reference for recipient onlinespay247@gmail.com and matching against order total of $${formatUsd(totalUsd)} USD.`
+                    : `Connecting to node network. Verifying transaction hash and matching against order total of $${formatUsd(totalUsd)} USD.`}
                 </p>
               </div>
 
@@ -978,6 +1131,22 @@ Need urgent dispatch? Message us on Telegram: ${CONTACT_INFO.telegram}
 
               {/* Order Info Specs */}
               <div className="p-4 rounded-xl bg-black/40 border border-slate-800 space-y-2 text-xs">
+                {confirmedOrder.discountAmountUsd && confirmedOrder.discountAmountUsd > 0 ? (
+                  <>
+                    <div className="flex justify-between border-b border-slate-800 pb-1.5">
+                      <span className="text-slate-400">Subtotal:</span>
+                      <span className="text-slate-200 font-bold">${formatUsd(confirmedOrder.subtotalUsd || confirmedOrder.totalAmountUsd)} USD</span>
+                    </div>
+                    <div className="flex justify-between border-b border-slate-800 pb-1.5">
+                      <span className="text-slate-400">{confirmedOrder.discountLabel || 'Discount'}:</span>
+                      <span className="text-[#00D632] font-bold">-${formatUsd(confirmedOrder.discountAmountUsd)} USD</span>
+                    </div>
+                  </>
+                ) : null}
+                <div className="flex justify-between border-b border-slate-800 pb-1.5">
+                  <span className="text-slate-400">Total Paid:</span>
+                  <span className="text-[#00D632] font-black">${formatUsd(confirmedOrder.totalAmountUsd)} USD</span>
+                </div>
                 <div className="flex justify-between border-b border-slate-800 pb-1.5">
                   <span className="text-slate-400">Payment Method:</span>
                   <span className="text-white font-bold">

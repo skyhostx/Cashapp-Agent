@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
-import { AccountProduct, CartItem } from '../../types';
+import React, { useMemo, useState } from 'react';
+import { AccountProduct, ProductVariant } from '../../types';
 import { ACCOUNT_PRODUCTS } from '../../data/products';
+import { getProductVariants } from '../../utils/pricing';
 import { 
   ArrowLeft, 
   Bitcoin, 
@@ -19,13 +20,14 @@ import {
   CheckCircle2,
   Clock,
   HelpCircle,
-  Shield
+  Shield,
+  Layers
 } from 'lucide-react';
 import { isModifiedClick, getProductUrl } from '../../utils/navigation';
 
 interface ProductPageProps {
-  onBuyNow: (product: AccountProduct) => void;
-  onAddToCart: (product: AccountProduct) => void;
+  onBuyNow: (product: AccountProduct, variant?: ProductVariant) => void;
+  onAddToCart: (product: AccountProduct, variant?: ProductVariant) => void;
   onNavigateHome: () => void;
   onExploreAccounts: () => void;
 }
@@ -49,6 +51,9 @@ export const ProductPage: React.FC<ProductPageProps> = ({
     return ACCOUNT_PRODUCTS[0]; // fallback
   }, []);
 
+  const variants = useMemo(() => getProductVariants(currentProduct), [currentProduct]);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(variants[0]);
+  const effectivePrice = currentProduct.price + selectedVariant.priceDelta;
   const isBtc = currentProduct.btcEnabled;
 
   const relatedProducts = useMemo(() => {
@@ -114,37 +119,73 @@ export const ProductPage: React.FC<ProductPageProps> = ({
         </div>
 
         {/* Pricing & CTA Card */}
-        <div className="p-6 sm:p-8 rounded-2xl bg-black/60 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-          <div className="space-y-1 text-center md:text-left">
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Instant Crypto Checkout Price</div>
-            <div className="flex items-baseline justify-center md:justify-start gap-2">
-              <span className="text-4xl sm:text-5xl font-black text-[#00D632] font-['Outfit',sans-serif]">
-                ${currentProduct.price}
-              </span>
-              <span className="text-sm font-bold text-slate-300">USD Equivalent</span>
+        <div className="p-6 sm:p-8 rounded-2xl bg-black/60 border border-slate-800 space-y-6 shadow-xl">
+          {/* Variant Picker */}
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#00D632]" />
+              <span>Select Account Variant</span>
             </div>
-            <div className="text-xs text-emerald-400 flex items-center justify-center md:justify-start gap-1 font-semibold">
-              <Zap className="w-3.5 h-3.5" />
-              <span>Automated Email &amp; Telegram Delivery within 5–15 Minutes</span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {variants.map((variant) => {
+                const isSel = selectedVariant.id === variant.id;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => setSelectedVariant(variant)}
+                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSel
+                        ? 'bg-emerald-950/90 border-[#00D632] text-white ring-1 ring-[#00D632]/50'
+                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                    }`}
+                  >
+                    <div className="text-xs font-extrabold">{variant.label}</div>
+                    <div className={`text-sm font-mono font-black mt-1 ${isSel ? 'text-[#00D632]' : 'text-slate-400'}`}>
+                      ${currentProduct.price + variant.priceDelta} USD
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <button
-              onClick={() => onBuyNow(currentProduct)}
-              className="px-8 py-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-sm rounded-xl shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Zap className="w-4 h-4 fill-black" />
-              <span>Buy Now (${currentProduct.price})</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-            </button>
-            <button
-              onClick={() => onAddToCart(currentProduct)}
-              className="px-6 py-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <ShoppingBag className="w-4 h-4 text-slate-400" />
-              <span>Add to Cart</span>
-            </button>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-4 border-t border-slate-800">
+            <div className="space-y-1 text-center md:text-left">
+              <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                Instant Crypto Checkout Price &bull; {selectedVariant.shortLabel}
+              </div>
+              <div className="flex items-baseline justify-center md:justify-start gap-2">
+                <span className="text-4xl sm:text-5xl font-black text-[#00D632] font-['Outfit',sans-serif]">
+                  ${effectivePrice}
+                </span>
+                <span className="text-sm font-bold text-slate-300">USD Equivalent</span>
+              </div>
+              <div className="text-xs text-emerald-400 flex items-center justify-center md:justify-start gap-1 font-semibold">
+                <Zap className="w-3.5 h-3.5" />
+                <span>Automated Email &amp; Telegram Delivery within 5–15 Minutes</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+              <button
+                type="button"
+                onClick={() => onBuyNow(currentProduct, selectedVariant)}
+                className="px-8 py-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-sm shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Zap className="w-4 h-4 fill-black" />
+                <span>Buy Now (${effectivePrice})</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onAddToCart(currentProduct, selectedVariant)}
+                className="px-6 py-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4 text-slate-400" />
+                <span>Add to Cart</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccountProduct } from '../../types';
+import { AccountProduct, ProductVariant } from '../../types';
 import { ACCOUNT_PRODUCTS } from '../../data/products';
 import { ProductCard } from '../ProductCard';
 import { Bitcoin, Zap, ShieldCheck, ArrowLeft, CheckCircle2, Lock, ArrowUpRight } from 'lucide-react';
@@ -7,8 +7,8 @@ import { BtcAccountsSeoArticle } from '../seo/BtcAccountsSeoArticle';
 import { isModifiedClick } from '../../utils/navigation';
 
 interface BtcAccountsPageProps {
-  onBuyNow: (product: AccountProduct) => void;
-  onAddToCart: (product: AccountProduct) => void;
+  onBuyNow: (product: AccountProduct, variant?: ProductVariant) => void;
+  onAddToCart: (product: AccountProduct, variant?: ProductVariant) => void;
   onNavigateHome: () => void;
 }
 

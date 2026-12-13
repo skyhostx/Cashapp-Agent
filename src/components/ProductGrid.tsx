@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ACCOUNT_PRODUCTS } from '../data/products';
-import { AccountCategory, AccountProduct } from '../types';
+import { AccountCategory, AccountProduct, ProductVariant } from '../types';
 import { ProductCard } from './ProductCard';
 import { ScrollReveal } from './ScrollReveal';
 import { Bitcoin, ShieldCheck, Layers, Sparkles, CheckCircle2 } from 'lucide-react';
@@ -9,8 +9,8 @@ import { isModifiedClick } from '../utils/navigation';
 interface ProductGridProps {
   selectedCategory: 'all' | AccountCategory;
   onCategoryChange: (category: 'all' | AccountCategory) => void;
-  onBuyNow: (product: AccountProduct) => void;
-  onAddToCart: (product: AccountProduct) => void;
+  onBuyNow: (product: AccountProduct, variant?: ProductVariant) => void;
+  onAddToCart: (product: AccountProduct, variant?: ProductVariant) => void;
 }
 
 export const ProductGrid: React.FC<ProductGridProps> = ({

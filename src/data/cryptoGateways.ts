@@ -1,4 +1,5 @@
 import { CryptoCurrency, CryptoGateway, FaqItem, Testimonial, OrderDetails } from '../types';
+import { formatUsd, getCartItemUnitPrice } from '../utils/pricing';
 
 export const DEFAULT_SUPPORT_MESSAGE = 'Hello CashappAgent, I need assistance with an inquiry';
 
@@ -34,7 +35,11 @@ export function getWhatsappUrl(customText?: string): string {
 
 export function formatOrderDetailsMessage(order: OrderDetails): string {
   const itemsSummary = order.items && order.items.length > 0
-    ? order.items.map(item => `• ${item.quantity}x ${item.product.name} ($${item.product.price} each)`).join('\n')
+    ? order.items.map(item => {
+        const unitPrice = getCartItemUnitPrice(item);
+        const variantPart = item.variantLabel ? ` [${item.variantLabel}]` : '';
+        return `• ${item.quantity}x ${item.product.name}${variantPart} ($${formatUsd(unitPrice)} each)`;
+      }).join('\n')
     : '• Cash App Verified Account';
 
   const paymentMethodName = order.cryptoCurrency.startsWith('BANK_')
@@ -53,7 +58,13 @@ export function formatOrderDetailsMessage(order: OrderDetails): string {
     `🛒 Items Ordered:`,
     itemsSummary,
     ``,
-    `💰 Total Amount: $${order.totalAmountUsd.toFixed(2)} USD`,
+    order.subtotalUsd && order.discountAmountUsd && order.discountAmountUsd > 0
+      ? `🧾 Subtotal: $${formatUsd(order.subtotalUsd)} USD`
+      : '',
+    order.discountAmountUsd && order.discountAmountUsd > 0
+      ? `🏷️ Discount (${order.discountLabel || `${order.discountPercent}% OFF`}): -$${formatUsd(order.discountAmountUsd)} USD`
+      : '',
+    `💰 Total Amount: $${formatUsd(order.totalAmountUsd)} USD`,
     `💳 Payment Gateway: ${paymentMethodName}`,
     order.walletAddress ? `🏦 Target Wallet / Account: ${order.walletAddress}` : '',
     order.txHash ? `🔗 TXID / Proof: ${order.txHash}` : `🔗 Payment Proof: Confirmed`,

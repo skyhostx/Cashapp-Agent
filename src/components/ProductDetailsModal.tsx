@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { AccountProduct } from '../types';
+import React, { useState, useEffect } from 'react';
+import { AccountProduct, ProductVariant } from '../types';
+import { getProductVariants } from '../utils/pricing';
 import { 
   X, 
   Bitcoin, 
@@ -17,28 +18,43 @@ import {
   Lock, 
   ArrowRight,
   Sparkles,
-  CheckCircle2
+  CheckCircle2,
+  Layers
 } from 'lucide-react';
 
 interface ProductDetailsModalProps {
   product: AccountProduct | null;
+  initialVariant?: ProductVariant;
   isOpen: boolean;
   onClose: () => void;
-  onBuyNow: (product: AccountProduct) => void;
-  onAddToCart: (product: AccountProduct) => void;
+  onBuyNow: (product: AccountProduct, variant?: ProductVariant) => void;
+  onAddToCart: (product: AccountProduct, variant?: ProductVariant) => void;
 }
 
 export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
   product,
+  initialVariant,
   isOpen,
   onClose,
   onBuyNow,
   onAddToCart
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const variants = product ? getProductVariants(product) : [];
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(
+    initialVariant || variants[0]
+  );
+
+  useEffect(() => {
+    if (product) {
+      setSelectedVariant(initialVariant || getProductVariants(product)[0]);
+    }
+  }, [product, initialVariant, isOpen]);
 
   if (!isOpen || !product) return null;
 
+  const activeVariant = selectedVariant || variants[0];
+  const effectivePrice = product.price + (activeVariant?.priceDelta || 0);
   const isBtc = product.btcEnabled;
 
   const handleCopy = (text: string, key: string) => {
@@ -95,21 +111,53 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
         <div className="p-6 sm:p-8 space-y-6 overflow-y-auto custom-scrollbar">
           
           {/* Price & Primary Limit Ribbon */}
-          <div className="p-5 rounded-2xl bg-black/60 border border-slate-800 flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Account Price</div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl sm:text-4xl font-black text-white font-['Outfit',sans-serif]">
-                  ${product.price}
-                </span>
-                <span className="text-xs font-bold text-[#00D632]">USD</span>
-                <span className="text-xs text-slate-400 ml-2">(Pay with Crypto, Skrill, or Bank Wire)</span>
+          <div className="p-5 rounded-2xl bg-black/60 border border-slate-800 space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Account Price ({activeVariant.label})</div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-3xl sm:text-4xl font-black text-white font-['Outfit',sans-serif]">
+                    ${effectivePrice}
+                  </span>
+                  <span className="text-xs font-bold text-[#00D632]">USD</span>
+                  <span className="text-xs text-slate-400 ml-2">(Pay with Crypto, Skrill, or Bank Wire)</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Authorized Limit</div>
+                <div className="text-lg font-black text-emerald-400 font-mono">
+                  {product.limitDisplay}
+                </div>
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Authorized Limit</div>
-              <div className="text-lg font-black text-emerald-400 font-mono">
-                {product.limitDisplay}
+
+            {/* Variant Selector */}
+            <div className="pt-3 border-t border-slate-800 space-y-2">
+              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#00D632]" />
+                <span>Choose Account Variant</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {variants.map((variant) => {
+                  const isSel = activeVariant.id === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => setSelectedVariant(variant)}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        isSel
+                          ? 'bg-emerald-950/90 border-[#00D632] text-white ring-1 ring-[#00D632]/50'
+                          : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">{variant.label}</div>
+                      <div className={`text-xs font-mono font-bold mt-1 ${isSel ? 'text-[#00D632]' : 'text-slate-400'}`}>
+                        ${product.price + variant.priceDelta} USD
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -243,8 +291,9 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <button
+              type="button"
               onClick={() => {
-                onAddToCart(product);
+                onAddToCart(product, activeVariant);
                 onClose();
               }}
               className="flex-1 sm:flex-initial px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
@@ -254,14 +303,15 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 onClose();
-                onBuyNow(product);
+                onBuyNow(product, activeVariant);
               }}
-              className="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-xs sm:text-sm rounded-2xl shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-xs sm:text-sm shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Zap className="w-4 h-4 fill-black" />
-              <span>Buy Now (${product.price} USD)</span>
+              <span>Buy Now (${effectivePrice} USD)</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>

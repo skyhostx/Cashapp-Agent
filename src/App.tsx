@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { AccountCategory, AccountProduct, CartItem, OrderDetails, PageView } from './types';
+import { AccountCategory, AccountProduct, CartItem, OrderDetails, PageView, ProductVariant } from './types';
+import {
+  calculateOrderPricing,
+  createCartItem,
+  getCartItemUnitPrice,
+  normalizeCartItem,
+} from './utils/pricing';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProductGrid } from './components/ProductGrid';
@@ -82,7 +88,24 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem('cashappagent_cart') || localStorage.getItem('cashappsagent_cart');
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      const mergedMap = new Map<string, CartItem>();
+      for (const rawItem of parsed) {
+        if (!rawItem || !rawItem.product) continue;
+        const normalized = normalizeCartItem(rawItem);
+        const existing = mergedMap.get(normalized.cartKey);
+        if (existing) {
+          mergedMap.set(normalized.cartKey, {
+            ...existing,
+            quantity: existing.quantity + normalized.quantity,
+          });
+        } else {
+          mergedMap.set(normalized.cartKey, normalized);
+        }
+      }
+      return Array.from(mergedMap.values());
     } catch {
       return [];
     }
@@ -100,6 +123,8 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutItems, setCheckoutItems] = useState<CartItem[]>([]);
+  const [cartPromoCode, setCartPromoCode] = useState('');
+  const [checkoutPromoCode, setCheckoutPromoCode] = useState('');
   const [isOrderLookupOpen, setIsOrderLookupOpen] = useState(false);
 
   // Sync browser back/forward history and hash changes
@@ -136,47 +161,72 @@ export default function App() {
   }, [savedOrders]);
 
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-  const totalCartAmount = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const totalCartSubtotal = cart.reduce(
+    (acc, item) => acc + getCartItemUnitPrice(item) * item.quantity,
+    0
+  );
+  const cartPricing = calculateOrderPricing(totalCartSubtotal, cartPromoCode);
+  const totalCartAmount = cartPricing.finalTotalUsd;
 
-  const handleAddToCart = (product: AccountProduct) => {
+  const handleAddToCart = (product: AccountProduct, variant?: ProductVariant) => {
+    const newItem = createCartItem(product, variant, 1);
     trackAddToCart(product, 1);
     setCart((prev) => {
-      const exists = prev.find((i) => i.product.id === product.id);
+      const exists = prev.find((i) => i.cartKey === newItem.cartKey);
       if (exists) {
         return prev.map((i) =>
-          i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
+          i.cartKey === newItem.cartKey ? { ...i, quantity: i.quantity + 1 } : i
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, newItem];
     });
     setIsCartOpen(true);
   };
 
-  const handleUpdateQuantity = (productId: string, quantity: number) => {
+  const handleUpdateQuantity = (cartKey: string, quantity: number) => {
     if (quantity <= 0) {
-      handleRemoveFromCart(productId);
+      handleRemoveFromCart(cartKey);
       return;
     }
     setCart((prev) =>
-      prev.map((i) => (i.product.id === productId ? { ...i, quantity } : i))
+      prev.map((i) => (i.cartKey === cartKey ? { ...i, quantity } : i))
     );
   };
 
-  const handleRemoveFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((i) => i.product.id !== productId));
+  const handleRemoveFromCart = (cartKey: string) => {
+    setCart((prev) => prev.filter((i) => i.cartKey !== cartKey));
   };
 
-  const handleBuyNow = (product: AccountProduct) => {
-    const items = [{ product, quantity: 1 }];
-    trackBeginCheckout(items, product.price);
+  const handleBuyNow = (product: AccountProduct, variant?: ProductVariant) => {
+    const item = createCartItem(product, variant, 1);
+    const items = [item];
+    const pricing = calculateOrderPricing(getCartItemUnitPrice(item));
+    trackBeginCheckout(items, pricing.finalTotalUsd);
     setCheckoutItems(items);
+    setCheckoutPromoCode('');
     setIsCheckoutOpen(true);
   };
 
-  const handleProceedCartToCheckout = () => {
+  const handleProceedCartToCheckout = (appliedPromoCode?: string) => {
     if (cart.length === 0) return;
-    trackBeginCheckout(cart, totalCartAmount);
+    const promo = appliedPromoCode !== undefined ? appliedPromoCode : cartPromoCode;
+    const pricing = calculateOrderPricing(totalCartSubtotal, promo);
+    trackBeginCheckout(cart, pricing.finalTotalUsd);
     setCheckoutItems([...cart]);
+    setCheckoutPromoCode(pricing.promoApplied && pricing.promoCode ? pricing.promoCode : '');
+    setIsCheckoutOpen(true);
+  };
+
+  const handleBulkCheckout = (items: CartItem[], promoCode?: string) => {
+    const normalizedItems = items.map((item) => normalizeCartItem(item));
+    const bulkSubtotal = normalizedItems.reduce(
+      (sum, item) => sum + getCartItemUnitPrice(item) * item.quantity,
+      0
+    );
+    const pricing = calculateOrderPricing(bulkSubtotal, promoCode);
+    trackBeginCheckout(normalizedItems, pricing.finalTotalUsd);
+    setCheckoutItems(normalizedItems);
+    setCheckoutPromoCode(pricing.promoApplied && pricing.promoCode ? pricing.promoCode : '');
     setIsCheckoutOpen(true);
   };
 
@@ -184,6 +234,8 @@ export default function App() {
     trackPurchase(order);
     setSavedOrders((prev) => [order, ...prev]);
     setCart([]);
+    setCartPromoCode('');
+    setCheckoutPromoCode('');
   };
 
   /**
@@ -281,10 +333,7 @@ export default function App() {
         {currentPage === 'bulk-orders' && (
           <BulkOrdersPage
             onNavigateHome={() => navigateTo('home')}
-            onBulkCheckout={(items) => {
-              setCheckoutItems(items);
-              setIsCheckoutOpen(true);
-            }}
+            onBulkCheckout={handleBulkCheckout}
           />
         )}
 
@@ -372,12 +421,7 @@ export default function App() {
 
               {/* Wholesale & Custom Agency Bundle Builder */}
               <ScrollReveal variant="blur-up">
-                <BulkOrderConfigurator
-                  onBulkCheckout={(items) => {
-                    setCheckoutItems(items);
-                    setIsCheckoutOpen(true);
-                  }}
-                />
+                <BulkOrderConfigurator onBulkCheckout={handleBulkCheckout} />
               </ScrollReveal>
 
               {/* Features & 4-Step Delivery Process (internally staggered) */}
@@ -425,6 +469,7 @@ export default function App() {
             isOpen={isCheckoutOpen}
             onClose={() => setIsCheckoutOpen(false)}
             items={checkoutItems}
+            initialPromoCode={checkoutPromoCode}
             onOrderCreated={handleOrderCreated}
           />
         )}
@@ -434,6 +479,8 @@ export default function App() {
             isOpen={isCartOpen}
             onClose={() => setIsCartOpen(false)}
             items={cart}
+            promoCode={cartPromoCode}
+            onPromoCodeChange={setCartPromoCode}
             onUpdateQuantity={handleUpdateQuantity}
             onRemoveItem={handleRemoveFromCart}
             onProceedToCheckout={handleProceedCartToCheckout}

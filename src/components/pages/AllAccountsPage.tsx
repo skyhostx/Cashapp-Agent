@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { AccountProduct } from '../../types';
+import { AccountProduct, ProductVariant } from '../../types';
 import { ACCOUNT_PRODUCTS } from '../../data/products';
 import { ProductCard } from '../ProductCard';
 import { ShieldCheck, Search, Filter, Sparkles, SlidersHorizontal, ArrowLeft } from 'lucide-react';
 import { isModifiedClick } from '../../utils/navigation';
 
 interface AllAccountsPageProps {
-  onBuyNow: (product: AccountProduct) => void;
-  onAddToCart: (product: AccountProduct) => void;
+  onBuyNow: (product: AccountProduct, variant?: ProductVariant) => void;
+  onAddToCart: (product: AccountProduct, variant?: ProductVariant) => void;
   onNavigateHome: () => void;
 }
 

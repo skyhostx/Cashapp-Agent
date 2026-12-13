@@ -1,5 +1,6 @@
 import { OrderDetails, CryptoCurrency } from '../types';
 import { CRYPTO_GATEWAYS, CONTACT_INFO } from '../data/cryptoGateways';
+import { formatUsd, getCartItemUnitPrice } from './pricing';
 
 export const ADMIN_NOTIFICATION_EMAIL = 'onlinespay247@gmail.com';
 const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${ADMIN_NOTIFICATION_EMAIL}`;
@@ -105,13 +106,19 @@ export async function sendOrderEmailNotification(
   const totalQuantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   const orderedItemsBreakdown = order.items
-    .map(
-      (item, index) =>
-        `${index + 1}. ${item.product.name} [${item.product.btcEnabled ? 'BTC Enabled' : 'Non-BTC USD'} | Limit: ${item.product.limitDisplay}] — Qty: ${item.quantity} × $${item.product.price} = $${(
-          item.product.price * item.quantity
-        ).toFixed(2)} USD`
-    )
+    .map((item, index) => {
+      const unitPrice = getCartItemUnitPrice(item);
+      const variantText = item.variantLabel ? ` | Variant: ${item.variantLabel}` : '';
+      return `${index + 1}. ${item.product.name} [${item.product.btcEnabled ? 'BTC Enabled' : 'Non-BTC USD'} | Limit: ${item.product.limitDisplay}${variantText}] — Qty: ${item.quantity} × $${formatUsd(unitPrice)} = $${formatUsd(
+        unitPrice * item.quantity
+      )} USD`;
+    })
     .join('\n');
+
+  const discountSummaryLine =
+    order.discountAmountUsd && order.discountAmountUsd > 0
+      ? `${order.discountLabel || `${order.discountPercent || 0}% OFF`}: -$${formatUsd(order.discountAmountUsd)} USD`
+      : 'None ($0.00)';
 
   const orderDateFormatted = new Date(order.createdAt || Date.now()).toLocaleString('en-US', {
     dateStyle: 'medium',
@@ -128,7 +135,10 @@ export async function sendOrderEmailNotification(
     `ORDERED ITEMS (Total Quantity: ${totalQuantity} Account${totalQuantity === 1 ? '' : 's'}):`,
     orderedItemsBreakdown,
     `--------------------------------------------------`,
-    `Total Order Amount: $${order.totalAmountUsd.toFixed(2)} USD`,
+    order.subtotalUsd ? `Subtotal: $${formatUsd(order.subtotalUsd)} USD` : '',
+    `Discount Applied: ${discountSummaryLine}`,
+    order.promoCode ? `Promo Code Used: ${order.promoCode}` : '',
+    `Total Order Amount: $${formatUsd(order.totalAmountUsd)} USD`,
     `Payment Method: ${paymentMethodLabel}`,
     `Payment Amount: ${paymentAmountStr}`,
     `Receiving Wallet / Account: ${order.walletAddress || gateway?.address || 'N/A'}`,
@@ -138,10 +148,12 @@ export async function sendOrderEmailNotification(
     `Customer Telegram / WhatsApp: ${order.telegramOrWhatsapp}`,
     `Estimated Delivery: ${order.deliveryEta || '5 - 15 Minutes'}`,
     `Status: Payment Confirmed & Queued for Delivery`,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return postToAdminEmail({
-    _subject: `[${CONTACT_INFO.brandName}] New Order ${order.orderId} — $${order.totalAmountUsd.toFixed(2)} USD (${order.cryptoCurrency})`,
+    _subject: `[${CONTACT_INFO.brandName}] New Order ${order.orderId} — $${formatUsd(order.totalAmountUsd)} USD (${order.cryptoCurrency})`,
     _replyto: order.customerEmail,
     'Website Name': `${CONTACT_INFO.brandName} (https://${CONTACT_INFO.domain})`,
     'Submission Type': 'New Order / Purchase',
@@ -149,7 +161,9 @@ export async function sendOrderEmailNotification(
     'Order Date & Time': orderDateFormatted,
     'Ordered Items': orderedItemsBreakdown,
     'Total Quantity': `${totalQuantity} Account${totalQuantity === 1 ? '' : 's'}`,
-    'Total Amount (USD)': `$${order.totalAmountUsd.toFixed(2)} USD`,
+    'Subtotal (USD)': `$${formatUsd(order.subtotalUsd || order.totalAmountUsd)} USD`,
+    'Discount / Promo': discountSummaryLine,
+    'Total Amount (USD)': `$${formatUsd(order.totalAmountUsd)} USD`,
     'Payment Method': paymentMethodLabel,
     'Payment Amount': paymentAmountStr,
     'Receiving Wallet / Account': order.walletAddress || gateway?.address || 'N/A',

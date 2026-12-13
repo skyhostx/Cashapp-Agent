@@ -14,6 +14,14 @@ export type PageView =
   | 'product'
   | 'not-found';
 
+export interface ProductVariant {
+  id: string;
+  label: string;
+  shortLabel: string;
+  priceDelta: number;
+  badge?: string;
+}
+
 export interface AccountProduct {
   id: string;
   name: string;
@@ -28,6 +36,7 @@ export interface AccountProduct {
   shortDesc: string; // Product Short Description
   description: string; // Product Full Description
   isPopular?: boolean;
+  variants?: ProductVariant[];
   features: string[];
   specs: {
     dailyLimit: string;
@@ -87,7 +96,11 @@ export interface CryptoGateway {
 }
 
 export interface CartItem {
+  cartKey: string; // Unique key combining product.id + variantId so multiple variants of the same product show separately
   product: AccountProduct;
+  variantId: string;
+  variantLabel: string;
+  unitPrice: number;
   quantity: number;
 }
 
@@ -95,6 +108,11 @@ export interface OrderDetails {
   orderId: string;
   createdAt: string;
   items: CartItem[];
+  subtotalUsd?: number;
+  discountPercent?: number;
+  discountAmountUsd?: number;
+  discountLabel?: string;
+  promoCode?: string;
   totalAmountUsd: number;
   cryptoCurrency: CryptoCurrency;
   cryptoAmount: number;

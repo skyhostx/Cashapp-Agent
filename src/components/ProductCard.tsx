@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { AccountProduct } from '../types';
+import { AccountProduct, ProductVariant } from '../types';
 import { isModifiedClick, getProductUrl } from '../utils/navigation';
+import { getProductVariants } from '../utils/pricing';
 import { 
   Bitcoin, 
   Check, 
@@ -15,14 +16,15 @@ import {
   Key,
   Tag as TagIcon,
   FileText,
-  Eye
+  Eye,
+  Layers
 } from 'lucide-react';
 import { ProductDetailsModal } from './ProductDetailsModal';
 
 interface ProductCardProps {
   product: AccountProduct;
-  onBuyNow: (product: AccountProduct) => void;
-  onAddToCart: (product: AccountProduct) => void;
+  onBuyNow: (product: AccountProduct, variant?: ProductVariant) => void;
+  onAddToCart: (product: AccountProduct, variant?: ProductVariant) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -30,11 +32,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onBuyNow,
   onAddToCart
 }) => {
+  const variants = getProductVariants(product);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(variants[0]);
   const [showSpecs, setShowSpecs] = useState(false);
   const [showFullDesc, setShowFullDesc] = useState(false);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const isBtc = product.btcEnabled;
+  const effectivePrice = product.price + selectedVariant.priceDelta;
 
   return (
     <>
@@ -159,7 +164,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Account Price</div>
               <div className="flex items-baseline gap-1">
                 <span className="text-3xl sm:text-4xl font-black text-white font-['Outfit',sans-serif]">
-                  ${product.price}
+                  ${effectivePrice}
                 </span>
                 <span className="text-xs font-bold text-[#00D632]">USD</span>
               </div>
@@ -169,6 +174,43 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <div className="text-sm font-black text-emerald-400 font-mono">
                 {product.limitDisplay}
               </div>
+            </div>
+          </div>
+
+          {/* Account Variant Selector */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="flex items-center gap-1">
+                <Layers className="w-3 h-3 text-[#00D632]" />
+                Select Account Variant
+              </span>
+              <span className="text-emerald-300 font-semibold normal-case tracking-normal truncate max-w-[160px]">
+                {selectedVariant.label}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {variants.map((variant) => {
+                const isSelected = selectedVariant.id === variant.id;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => setSelectedVariant(variant)}
+                    className={`px-2 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-emerald-950/90 border-[#00D632] text-white shadow-sm shadow-[#00D632]/20 ring-1 ring-[#00D632]/50'
+                        : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    }`}
+                  >
+                    <div className="text-[10px] font-extrabold leading-tight truncate">
+                      {variant.shortLabel}
+                    </div>
+                    <div className={`text-[10px] font-mono font-bold mt-0.5 ${isSelected ? 'text-[#00D632]' : 'text-slate-500'}`}>
+                      ${product.price + variant.priceDelta}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -258,19 +300,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             onClick={(e) => {
               if (isModifiedClick(e)) return;
               e.preventDefault();
-              onBuyNow(product);
+              onBuyNow(product, selectedVariant);
             }}
             className="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] hover:to-[#00FF55] text-black font-black text-sm shadow-lg shadow-[#00D632]/25 hover:shadow-[#00D632]/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <Zap className="w-4 h-4 fill-black" />
-            <span>Buy Now &bull; ${product.price} (Crypto)</span>
+            <span>Buy Now &bull; ${effectivePrice} (Crypto)</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5]" />
           </a>
 
           <div className="grid grid-cols-2 gap-2">
             <button
               id={`add-cart-btn-${product.id}`}
-              onClick={() => onAddToCart(product)}
+              type="button"
+              onClick={() => onAddToCart(product, selectedVariant)}
               className="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 text-slate-200 font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ShoppingBag className="w-3.5 h-3.5 text-slate-400" />
@@ -296,6 +339,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Full Product Details Modal */}
       <ProductDetailsModal
         product={product}
+        initialVariant={selectedVariant}
         isOpen={isDetailsModalOpen}
         onClose={() => setIsDetailsModalOpen(false)}
         onBuyNow={onBuyNow}

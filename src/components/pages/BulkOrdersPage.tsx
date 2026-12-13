@@ -6,7 +6,7 @@ import { isModifiedClick } from '../../utils/navigation';
 
 interface BulkOrdersPageProps {
   onNavigateHome: () => void;
-  onBulkCheckout: (items: CartItem[]) => void;
+  onBulkCheckout: (items: CartItem[], promoCode?: string) => void;
 }
 
 export const BulkOrdersPage: React.FC<BulkOrdersPageProps> = ({
@@ -44,7 +44,7 @@ export const BulkOrdersPage: React.FC<BulkOrdersPageProps> = ({
           Wholesale &amp; Bulk <span className="text-[#00D632]">Account Bundles</span>
         </h1>
         <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-          Order 3 or more accounts and automatically save between 10% to 25%. Ideal for digital marketing agencies, crypto trading desks, and high-volume transaction operators requiring multiple clean nodes.
+          Order multiple verified accounts with up to 3% automatic discount on orders up to $500, and unlock 10% OFF using promo code <strong className="text-[#00D632]">CASHAPP10</strong> on all orders above $500. Ideal for agencies, crypto trading desks, and volume operators.
         </p>
       </div>
 

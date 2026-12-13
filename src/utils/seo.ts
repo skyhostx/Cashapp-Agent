@@ -233,16 +233,16 @@ export function getSeoMetadata(page: PageView): SeoMetaTags {
 
     case 'bulk-orders':
       return {
-        title: 'Wholesale Bulk Verified Cash App Accounts | 15%-30% Discount - CashappAgent',
-        description: 'Buy verified Cash App accounts in bulk for agencies, liquidity desks, and volume operations. Tiered wholesale discounts from 15% to 30% off with dedicated VIP account manager.',
+        title: 'Wholesale Bulk Verified Cash App Accounts | Up to 10% Promo Discount - CashappAgent',
+        description: 'Buy verified Cash App accounts in bulk for agencies, liquidity desks, and volume operations. Up to 3% automatic discount up to $500 and 10% OFF with promo code CASHAPP10 on orders above $500.',
         keywords: 'wholesale cash app accounts, bulk verified cash app, buy cash app accounts bulk, agency cash app bundle, btc cash app bulk orders',
         canonical: canonicalUrl,
-        ogTitle: 'Wholesale & Bulk Verified Cash App Accounts (15%-30% Off)',
-        ogDescription: 'Discounted wholesale bundles for high-volume teams and OTC traders. Batch credential exports and dedicated Telegram VIP concierge dispatch.',
+        ogTitle: 'Wholesale & Bulk Verified Cash App Accounts (10% Promo >$500)',
+        ogDescription: 'Bulk verified bundles for high-volume teams and OTC traders. Batch credential exports and dedicated Telegram VIP concierge dispatch.',
         ogUrl: canonicalUrl,
         ogType: 'website',
         twitterTitle: 'Wholesale Bulk Verified Cash App Accounts - CashappAgent',
-        twitterDescription: 'Save up to 30% on bulk verified Cash App accounts. Custom batches, BTC enabled, and dedicated agency delivery.',
+        twitterDescription: 'Get up to 3% automatic discount and 10% OFF with promo code CASHAPP10 on orders above $500.',
         jsonLd: [
           baseOrganization,
           baseWebSite,

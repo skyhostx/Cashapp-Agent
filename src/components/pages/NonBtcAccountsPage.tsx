@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccountProduct } from '../../types';
+import { AccountProduct, ProductVariant } from '../../types';
 import { ACCOUNT_PRODUCTS } from '../../data/products';
 import { ProductCard } from '../ProductCard';
 import { ShieldCheck, CreditCard, Landmark, ArrowLeft, CheckCircle2, DollarSign } from 'lucide-react';
@@ -7,8 +7,8 @@ import { NonBtcAccountsSeoArticle } from '../seo/NonBtcAccountsSeoArticle';
 import { isModifiedClick } from '../../utils/navigation';
 
 interface NonBtcAccountsPageProps {
-  onBuyNow: (product: AccountProduct) => void;
-  onAddToCart: (product: AccountProduct) => void;
+  onBuyNow: (product: AccountProduct, variant?: ProductVariant) => void;
+  onAddToCart: (product: AccountProduct, variant?: ProductVariant) => void;
   onNavigateHome: () => void;
 }
 

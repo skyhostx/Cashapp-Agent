@@ -180,7 +180,7 @@ export const SitemapPage: React.FC<SitemapPageProps> = ({
       priority: '0.95',
       lastmod: '2026-10-07T00:00:00+00:00',
       title: 'Agency Wholesale Starter Pack (3-5 Accounts)',
-      badge: '15% Off',
+      badge: '10% Promo',
       page: 'bulk-orders',
     },
     {
@@ -191,7 +191,7 @@ export const SitemapPage: React.FC<SitemapPageProps> = ({
       priority: '0.90',
       lastmod: '2026-10-07T00:00:00+00:00',
       title: 'Agency Growth & Scaling Bundle (6-10 Accounts)',
-      badge: '20% Off',
+      badge: '10% Promo',
       page: 'bulk-orders',
     },
   ], []);

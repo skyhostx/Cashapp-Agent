@@ -1,21 +1,31 @@
 import React, { useState } from 'react';
 import { ACCOUNT_PRODUCTS } from '../data/products';
-import { AccountProduct, CartItem } from '../types';
-import { 
-  Building2, 
-  Percent, 
-  CheckCircle2, 
-  ArrowRight, 
-  Sparkles, 
-  Minus, 
-  Plus, 
-  ShieldCheck, 
-  Zap,
-  ShoppingBag
+import { CartItem } from '../types';
+import {
+  calculateOrderPricing,
+  createCartItem,
+  formatUsd,
+  MAX_AUTO_DISCOUNT_PERCENT,
+  NO_DISCOUNT_MAX_USD,
+  OFFICIAL_PROMO_CODE,
+  PROMO_DISCOUNT_PERCENT,
+  PROMO_MIN_ORDER_USD,
+} from '../utils/pricing';
+import {
+  Building2,
+  Percent,
+  CheckCircle2,
+  ArrowRight,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Tag,
+  Sparkles,
+  AlertCircle,
 } from 'lucide-react';
 
 interface BulkOrderConfiguratorProps {
-  onBulkCheckout: (items: CartItem[]) => void;
+  onBulkCheckout: (items: CartItem[], promoCode?: string) => void;
 }
 
 export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ onBulkCheckout }) => {
@@ -27,45 +37,45 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
     'non-btc-10k': 0,
     'non-btc-4k': 0,
   });
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState('');
 
   const handleUpdate = (id: string, delta: number) => {
-    setQuantities(prev => ({
+    setQuantities((prev) => ({
       ...prev,
-      [id]: Math.max(0, (prev[id] || 0) + delta)
+      [id]: Math.max(0, (prev[id] || 0) + delta),
     }));
   };
 
   // Calculate items and counts
-  const totalCount: number = (Object.values(quantities) as number[]).reduce((a: number, b: number) => a + b, 0);
+  const totalCount: number = (Object.values(quantities) as number[]).reduce(
+    (a: number, b: number) => a + b,
+    0
+  );
 
-  // Discount rule:
-  // 1-2: 0%
-  // 3-4: 5%
-  // 5-9: 10%
-  // 10+: 15%
-  const discountRate: number = totalCount >= 10 ? 0.15 : totalCount >= 5 ? 0.10 : totalCount >= 3 ? 0.05 : 0;
+  const subtotal: number = (Object.entries(quantities) as [string, number][]).reduce(
+    (acc: number, [id, qty]) => {
+      const product = ACCOUNT_PRODUCTS.find((p) => p.id === id);
+      return acc + (product ? product.price * qty : 0);
+    },
+    0
+  );
 
-  const subtotal: number = (Object.entries(quantities) as [string, number][]).reduce((acc: number, [id, qty]) => {
-    const product = ACCOUNT_PRODUCTS.find(p => p.id === id);
-    return acc + (product ? product.price * qty : 0);
-  }, 0);
-
-  const discountAmount = Math.round(subtotal * discountRate);
-  const finalTotal = subtotal - discountAmount;
+  const pricing = calculateOrderPricing(subtotal, appliedPromoCode);
 
   const handleProceed = () => {
     const items: CartItem[] = [];
     (Object.entries(quantities) as [string, number][]).forEach(([id, qty]) => {
       if (qty > 0) {
-        const product = ACCOUNT_PRODUCTS.find(p => p.id === id);
+        const product = ACCOUNT_PRODUCTS.find((p) => p.id === id);
         if (product) {
-          items.push({ product, quantity: qty });
+          items.push(createCartItem(product, undefined, qty));
         }
       }
     });
 
     if (items.length > 0) {
-      onBulkCheckout(items);
+      onBulkCheckout(items, pricing.promoApplied && pricing.promoCode ? pricing.promoCode : '');
     }
   };
 
@@ -112,7 +122,7 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
             Build Your <span className="text-[#00D632]">Custom Agency Package</span>
           </h2>
           <p className="text-sm sm:text-base text-slate-300">
-            Mix and match verified BTC &amp; Non-BTC Cash App accounts with automatic progressive tier discounts up to 15% off.
+            Mix and match verified BTC &amp; Non-BTC Cash App accounts. Orders up to ${PROMO_MIN_ORDER_USD} receive up to {MAX_AUTO_DISCOUNT_PERCENT}% automatic discount (0% up to ${NO_DISCOUNT_MAX_USD}); orders above ${PROMO_MIN_ORDER_USD} unlock {PROMO_DISCOUNT_PERCENT}% OFF with promo code <strong className="text-[#00D632]">{OFFICIAL_PROMO_CODE}</strong>.
           </p>
 
           {/* Quick Preset Packs */}
@@ -124,7 +134,9 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-white">Starter Pack</span>
-                <span className="text-[10px] font-bold text-[#00D632] bg-emerald-950 px-2 py-0.5 rounded">3 Accounts (5% Off)</span>
+                <span className="text-[10px] font-bold text-[#00D632] bg-emerald-950 px-2 py-0.5 rounded">
+                  3 Accounts (10% Promo Eligible)
+                </span>
               </div>
               <p className="text-[11px] text-slate-400">2x BTC 4k + 1x Non-BTC 4k</p>
             </div>
@@ -136,7 +148,9 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-white">Scaling Pack</span>
-                <span className="text-[10px] font-bold text-[#00D632] bg-emerald-950 px-2 py-0.5 rounded">6 Accounts (10% Off)</span>
+                <span className="text-[10px] font-bold text-[#00D632] bg-emerald-950 px-2 py-0.5 rounded">
+                  6 Accounts (10% Promo Eligible)
+                </span>
               </div>
               <p className="text-[11px] text-slate-400">4x BTC 10k + 2x Non-BTC 10k</p>
             </div>
@@ -148,7 +162,9 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-white">Enterprise Desk</span>
-                <span className="text-[10px] font-bold text-[#00D632] bg-emerald-950 px-2 py-0.5 rounded">12 Accounts (15% Off)</span>
+                <span className="text-[10px] font-bold text-[#00D632] bg-emerald-950 px-2 py-0.5 rounded">
+                  12 Accounts (10% Promo Eligible)
+                </span>
               </div>
               <p className="text-[11px] text-slate-400">6x BTC 25k + 4x BTC 10k + 2x Non-BTC 15k</p>
             </div>
@@ -231,7 +247,7 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
             })}
           </div>
 
-          {/* Right Column: Order Summary & Volume Discount Card */}
+          {/* Right Column: Order Summary & Unified Discount Card */}
           <div className="lg:col-span-5 bg-[#0d141b] border-2 border-emerald-600/50 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl sticky top-24">
             <div className="flex items-center justify-between border-b border-slate-800 pb-4">
               <h3 className="text-xl font-black text-white font-['Outfit',sans-serif] flex items-center gap-2">
@@ -243,28 +259,107 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
               </span>
             </div>
 
-            {/* Discount Scale Bar */}
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
+            {/* Unified Discount Policy Bar */}
+            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2.5">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-slate-300 flex items-center gap-1.5">
                   <Percent className="w-3.5 h-3.5 text-[#00D632]" />
-                  Progressive Discount Scale:
+                  Active Discount Tier:
                 </span>
                 <span className="text-[#00D632] font-black font-mono">
-                  {(discountRate * 100).toFixed(0)}% OFF APPLIED
+                  {pricing.discountPercent}% OFF APPLIED
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-1 text-[10px] text-center pt-1 font-semibold">
-                <div className={`p-1.5 rounded-lg border ${totalCount >= 3 && totalCount < 5 ? 'bg-emerald-950 text-emerald-300 border-emerald-600' : 'bg-black/30 text-slate-500 border-transparent'}`}>
-                  3-4 Accounts: 5%
+                <div
+                  className={`p-1.5 rounded-lg border ${
+                    subtotal <= NO_DISCOUNT_MAX_USD
+                      ? 'bg-emerald-950 text-emerald-300 border-emerald-600'
+                      : 'bg-black/30 text-slate-500 border-transparent'
+                  }`}
+                >
+                  &le; ${NO_DISCOUNT_MAX_USD}: 0%
                 </div>
-                <div className={`p-1.5 rounded-lg border ${totalCount >= 5 && totalCount < 10 ? 'bg-emerald-950 text-emerald-300 border-emerald-600' : 'bg-black/30 text-slate-500 border-transparent'}`}>
-                  5-9 Accounts: 10%
+                <div
+                  className={`p-1.5 rounded-lg border ${
+                    subtotal > NO_DISCOUNT_MAX_USD && !pricing.promoApplied
+                      ? 'bg-emerald-950 text-emerald-300 border-emerald-600'
+                      : 'bg-black/30 text-slate-500 border-transparent'
+                  }`}
+                >
+                  Auto: Max {MAX_AUTO_DISCOUNT_PERCENT}%
                 </div>
-                <div className={`p-1.5 rounded-lg border ${totalCount >= 10 ? 'bg-emerald-950 text-emerald-300 border-emerald-600' : 'bg-black/30 text-slate-500 border-transparent'}`}>
-                  10+ Accounts: 15%
+                <div
+                  className={`p-1.5 rounded-lg border ${
+                    pricing.promoApplied
+                      ? 'bg-emerald-950 text-emerald-300 border-emerald-600'
+                      : 'bg-black/30 text-slate-500 border-transparent'
+                  }`}
+                >
+                  &gt;${PROMO_MIN_ORDER_USD} Promo: {PROMO_DISCOUNT_PERCENT}%
                 </div>
+              </div>
+
+              {/* Promo Code Input */}
+              <div className="pt-2 border-t border-slate-800 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
+                  <span className="flex items-center gap-1">
+                    <Tag className="w-3 h-3 text-[#00D632]" />
+                    <span>Promo Code (&gt;${PROMO_MIN_ORDER_USD})</span>
+                  </span>
+                  <span className="text-[#00D632] font-mono">{OFFICIAL_PROMO_CODE}</span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value)}
+                    placeholder={`Enter ${OFFICIAL_PROMO_CODE}`}
+                    className="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-slate-700 text-xs font-mono uppercase text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D632]"
+                  />
+                  {appliedPromoCode ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPromoInput('');
+                        setAppliedPromoCode('');
+                      }}
+                      className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAppliedPromoCode(promoInput.trim().toUpperCase())}
+                      className="px-3.5 py-2 rounded-xl bg-[#00D632] hover:bg-[#00FF3D] text-black text-xs font-black cursor-pointer"
+                    >
+                      Apply
+                    </button>
+                  )}
+                </div>
+
+                {pricing.promoError && (
+                  <div className="flex items-start gap-1.5 text-[11px] text-amber-300 font-semibold">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+                    <span>{pricing.promoError}</span>
+                  </div>
+                )}
+
+                {!pricing.promoApplied && !pricing.promoError && pricing.promoEligible && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPromoInput(OFFICIAL_PROMO_CODE);
+                      setAppliedPromoCode(OFFICIAL_PROMO_CODE);
+                    }}
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-600/40 text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Sparkles className="w-3 h-3 text-[#00D632]" />
+                    <span>Tap to apply {OFFICIAL_PROMO_CODE} for 10% OFF</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -272,19 +367,21 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
             <div className="space-y-2.5 text-xs text-slate-300 border-b border-slate-800 pb-4">
               <div className="flex justify-between">
                 <span className="text-slate-400">Regular Retail Subtotal:</span>
-                <span className="text-white font-mono font-bold">${subtotal.toLocaleString()}</span>
+                <span className="text-white font-mono font-bold">${formatUsd(pricing.subtotalUsd)}</span>
               </div>
 
-              {discountAmount > 0 && (
+              {pricing.discountAmountUsd > 0 && (
                 <div className="flex justify-between text-emerald-400 font-bold">
-                  <span>Volume Discount Savings:</span>
-                  <span className="font-mono">-${discountAmount.toLocaleString()}</span>
+                  <span>{pricing.discountLabel}:</span>
+                  <span className="font-mono">-${formatUsd(pricing.discountAmountUsd)}</span>
                 </div>
               )}
 
               <div className="flex justify-between text-sm font-black text-white pt-2 border-t border-slate-800">
                 <span>Final Bulk Price:</span>
-                <span className="text-2xl text-[#00D632] font-mono font-black">${finalTotal.toLocaleString()}</span>
+                <span className="text-2xl text-[#00D632] font-mono font-black">
+                  ${formatUsd(pricing.finalTotalUsd)}
+                </span>
               </div>
             </div>
 
@@ -311,7 +408,7 @@ export const BulkOrderConfigurator: React.FC<BulkOrderConfiguratorProps> = ({ on
               disabled={totalCount === 0}
               className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#00A827] via-[#00D632] to-[#00FF44] hover:from-[#00B82B] disabled:opacity-50 text-black font-black text-sm shadow-xl shadow-[#00D632]/25 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Instant Bulk Crypto Checkout (${finalTotal.toLocaleString()})</span>
+              <span>Instant Bulk Crypto Checkout (${formatUsd(pricing.finalTotalUsd)})</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

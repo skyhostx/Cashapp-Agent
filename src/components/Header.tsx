@@ -3,6 +3,7 @@ import { CashAppLogo } from './CashAppLogo';
 import { CONTACT_INFO } from '../data/cryptoGateways';
 import { PageView } from '../types';
 import { PAGE_ROUTES, isModifiedClick } from '../utils/navigation';
+import { formatUsd, OFFICIAL_PROMO_CODE, PROMO_DISCOUNT_PERCENT, PROMO_MIN_ORDER_USD } from '../utils/pricing';
 import { 
   Send, 
   Phone, 
@@ -40,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [tickerIndex, setTickerIndex] = useState(0);
 
   const announcements = [
+    { text: `Use ${OFFICIAL_PROMO_CODE} for ${PROMO_DISCOUNT_PERCENT}% OFF on Orders Above $${PROMO_MIN_ORDER_USD} • Up to 3% Auto Discount Below $${PROMO_MIN_ORDER_USD}`, highlight: '🏷️ Promo Offer' },
     { text: 'Instant Automated Email Delivery (5–15 Mins)', highlight: '⚡ Fast Dispatch' },
     { text: '30-Day Full Replacement & Escrow Warranty', highlight: '🛡️ 100% Guaranteed' },
     { text: 'Sutton Bank US Routing + Bitcoin On-Chain Clearance', highlight: '🇺🇸 US Verified' },
@@ -218,7 +220,7 @@ export const Header: React.FC<HeaderProps> = ({
             {cartCount > 0 && (
               <span className="bg-black text-[#00D632] text-xs font-black px-2 py-0.5 rounded-full flex items-center gap-1">
                 <span>{cartCount}</span>
-                {cartTotal > 0 && <span className="text-[10px] text-slate-300 font-bold border-l border-slate-700 pl-1">${cartTotal}</span>}
+                {cartTotal > 0 && <span className="text-[10px] text-slate-300 font-bold border-l border-slate-700 pl-1">${formatUsd(cartTotal)}</span>}
               </span>
             )}
           </button>
